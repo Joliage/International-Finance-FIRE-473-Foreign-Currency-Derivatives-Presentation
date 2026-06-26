@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE 473 - Chapter 7: Foreign Currency Derivatives: Futures &amp; Options</title>
+<style>
+:root{
+  --navy:#0A1172; --navy-900:#060A47; --navy-700:#141C8C; --navy-500:#2A35B8;
+  --navy-300:#7A82DE; --ink:#0C1330; --muted:#5A628A; --muted-2:#8A91B4;
+  --paper:#FFFFFF; --panel:#F2F5FC; --panel-2:#E9EDFA; --line:#D7DDF1;
+  --gold:#E9B949; --gold-deep:#BB8C17; --gold-soft:#FBEFCB;
+  --pos:#1E9E63; --pos-soft:#E2F4EB; --neg:#E0474C; --neg-soft:#FBE7E7;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+html,body{margin:0;height:100%;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(120% 120% at 50% 0%,#0c1560 0%,#060A47 70%);color:var(--ink);overflow:hidden;}
+.mono,.eq,.val,.ro-num,.stat,.axt,.axl,.axL,.tnum{
+  font-family:"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;font-variant-numeric:tabular-nums;}
+#wrap{position:fixed;inset:0;}
+#stage{position:absolute;top:50%;left:50%;width:1320px;height:742px;
+  transform:translate(-50%,-50%) scale(1);transform-origin:center center;
+  box-shadow:0 40px 120px rgba(2,6,40,.55);border-radius:6px;background:var(--paper);}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;
+  padding:52px 64px 30px;background:var(--paper);border-radius:6px;overflow:hidden;}
+.slide.active{display:flex;}
+.tick{position:absolute;top:0;right:0;width:96px;height:8px;
+  background:linear-gradient(90deg,var(--navy) 0%,var(--navy) 60%,var(--gold) 60%,var(--gold) 100%);border-top-right-radius:6px;}
+.slide.dark .tick{background:linear-gradient(90deg,var(--gold) 0%,var(--gold) 40%,#2a36c9 40%,#2a36c9 100%);}
+.foot{position:absolute;left:64px;right:64px;bottom:16px;display:flex;justify-content:space-between;
+  align-items:center;font-size:12px;letter-spacing:.06em;color:var(--muted-2);
+  border-top:1px solid var(--line);padding-top:9px;text-transform:uppercase;}
+.foot-r{font-family:"SF Mono",Consolas,monospace;color:var(--navy-500);font-weight:700;}
+.slide.dark .foot{border-top-color:rgba(255,255,255,.16);color:rgba(255,255,255,.5);}
+.slide.dark .foot-r{color:var(--gold);}
+.slide.cover .foot,.slide.divider .foot{display:none;}
+.kicker{font-size:14px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-deep);}
+.title{font-family:Georgia,"Times New Roman",serif;font-weight:700;color:var(--navy);
+  font-size:42px;line-height:1.08;margin:8px 0 0;letter-spacing:-.01em;}
+.title.sm{font-size:34px;}
+.rule{width:64px;height:4px;background:var(--gold);border-radius:2px;margin:16px 0 18px;}
+.lead{font-size:22px;line-height:1.45;color:var(--muted);max-width:1050px;margin:0 0 6px;}
+.body{flex:1;min-height:0;}
+ul.list{list-style:none;margin:6px 0 0;padding:0;}
+ul.list li{position:relative;padding:0 0 0 30px;margin:0 0 15px;font-size:21px;line-height:1.42;color:var(--ink);}
+ul.list li::before{content:"";position:absolute;left:2px;top:9px;width:9px;height:9px;
+  background:var(--navy);transform:rotate(45deg);border-radius:1px;}
+ul.list li b{color:var(--navy);}
+ul.list.tight li{margin-bottom:9px;font-size:19px;}
+ul.list.gold li::before{background:var(--gold-deep);}
+.k{color:var(--navy);font-weight:700;} .muted{color:var(--muted);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;}
+.cols{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:start;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy);letter-spacing:.01em;}
+.card.nv{background:var(--navy);border-color:var(--navy);color:#fff;}
+.card.nv h3{color:var(--gold);}
+.card.nv p,.card.nv li{color:rgba(255,255,255,.92);}
+.card.gd{background:var(--gold-soft);border-color:#EAD79A;}
+.card p{margin:6px 0 0;font-size:18px;line-height:1.4;color:var(--ink);}
+.chip{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;
+  padding:5px 13px;font-size:13px;font-weight:700;letter-spacing:.04em;}
+.chip.g{background:var(--gold);color:#3b2c00;}
+.chip.o{background:#fff;color:var(--navy);border:1.5px solid var(--navy);}
+.stat{font-size:40px;font-weight:700;color:var(--navy);line-height:1;}
+.statlab{font-size:14px;color:var(--muted);margin-top:6px;letter-spacing:.02em;}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--navy-500);}
+.tag::before{content:"";width:18px;height:2px;background:var(--gold);}
+.eq{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);
+  border-radius:9px;padding:11px 15px;font-size:17px;color:var(--ink);margin:9px 0;display:block;line-height:1.5;}
+.eq .r{color:var(--neg);} .eq .g{color:var(--pos);} .eq .b{color:var(--navy-500);}
+.pos{color:var(--pos);font-weight:700;} .neg{color:var(--neg);font-weight:700;}
+.worked{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 22px;}
+.step{display:flex;gap:13px;align-items:flex-start;margin:10px 0;font-size:18px;line-height:1.4;}
+.step .n{flex:0 0 26px;height:26px;border-radius:7px;background:var(--navy);color:#fff;
+  display:grid;place-items:center;font-size:13px;font-weight:800;font-family:"SF Mono",monospace;}
+.quote{font-family:Georgia,serif;font-style:italic;font-size:30px;line-height:1.32;color:var(--navy);max-width:980px;}
+.cite{margin-top:16px;font-size:16px;color:var(--muted);letter-spacing:.02em;}
+.cite b{color:var(--navy);}
+.casebar{display:inline-block;background:var(--navy);color:var(--gold);font-size:13px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;padding:6px 14px;border-radius:7px;}
+.slide.cover{background:radial-gradient(130% 100% at 12% 0%,#16207a 0%,var(--navy) 45%,var(--navy-900) 100%);
+  color:#fff;padding:64px 72px;justify-content:center;}
+.cover .eyebrow{font-size:16px;font-weight:800;letter-spacing:.26em;color:var(--gold);text-transform:uppercase;}
+.cover h1{font-family:Georgia,serif;font-size:84px;line-height:.98;margin:18px 0 0;letter-spacing:-.02em;}
+.cover h1 .amp{color:var(--gold);font-style:italic;}
+.cover .sub{font-size:30px;color:rgba(255,255,255,.86);margin-top:10px;font-weight:300;}
+.cover .meta{margin-top:34px;display:flex;gap:14px;flex-wrap:wrap;}
+.cover .pill{border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 18px;font-size:15px;color:#fff;}
+.cover .pill.solid{background:var(--gold);color:#3b2c00;border-color:var(--gold);font-weight:700;}
+.cover .auth{position:absolute;left:72px;bottom:40px;font-size:15px;color:rgba(255,255,255,.6);letter-spacing:.04em;}
+.cover .glow{position:absolute;right:-120px;top:-120px;width:520px;height:520px;border-radius:50%;
+  background:radial-gradient(circle,rgba(233,185,73,.22),transparent 60%);}
+.slide.divider{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-900) 100%);color:#fff;
+  justify-content:center;padding:64px 72px;}
+.divider .partno{font-family:Georgia,serif;font-size:150px;line-height:.85;color:rgba(255,255,255,.10);
+  position:absolute;right:64px;top:40px;}
+.divider .pk{font-size:15px;font-weight:800;letter-spacing:.24em;color:var(--gold);text-transform:uppercase;}
+.divider h2{font-family:Georgia,serif;font-size:62px;line-height:1.04;margin:14px 0 0;max-width:900px;letter-spacing:-.01em;}
+.divider .drule{width:80px;height:4px;background:var(--gold);border-radius:2px;margin:24px 0 18px;}
+.divider .dsub{font-size:21px;color:rgba(255,255,255,.78);max-width:760px;line-height:1.45;}
+.slide.tool{padding:42px 56px 30px;}
+.t-head{display:flex;align-items:center;gap:16px;margin-bottom:14px;}
+.badge.live{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;
+  font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:7px 13px;border-radius:8px;}
+.badge.live .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pp 1.8s infinite;}
+@keyframes pp{0%{box-shadow:0 0 0 0 rgba(233,185,73,.6);}70%{box-shadow:0 0 0 7px rgba(233,185,73,0);}100%{box-shadow:0 0 0 0 rgba(233,185,73,0);}}
+.t-name{font-family:Georgia,serif;font-size:30px;color:var(--navy);font-weight:700;line-height:1;}
+.t-hint{font-size:15px;color:var(--muted);margin-left:auto;display:flex;align-items:center;gap:8px;}
+.console{flex:1;min-height:0;display:grid;grid-template-columns:382px 1fr;gap:24px;
+  border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fbfcff,#f4f6fd);
+  padding:22px;box-shadow:inset 0 1px 0 #fff;}
+.controls{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;}
+.viz{display:flex;flex-direction:column;min-height:0;gap:10px;}
+.cv{width:100%;height:auto;display:block;}
+.ctrl-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;}
+.ctrl-lab{font-size:14px;font-weight:600;color:var(--ink);}
+.ctrl .val{font-size:15px;font-weight:700;color:var(--navy);background:#fff;border:1px solid var(--line);
+  border-radius:6px;padding:1px 8px;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;
+  background:linear-gradient(90deg,var(--navy-500),var(--navy-300));outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:3px solid var(--navy);cursor:pointer;box-shadow:0 2px 5px rgba(10,17,114,.3);}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--navy);cursor:pointer;}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px;}
+.seg button{border:none;background:transparent;color:var(--muted);font-size:14px;font-weight:700;
+  padding:7px 14px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .12s;}
+.seg button.on{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(10,17,114,.25);}
+.seg.g button.on{background:var(--gold);color:#3b2c00;}
+.seg.wrap{flex-wrap:wrap;} .seg.sm button{padding:6px 10px;font-size:13px;}
+.fieldlab{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin:2px 0 6px;}
+.readout{background:var(--navy);border-radius:12px;padding:14px 16px;color:#fff;}
+.readout.split{display:flex;gap:14px;align-items:center;justify-content:space-between;}
+.ro-num{font-size:32px;font-weight:700;line-height:1;font-family:"SF Mono",monospace;}
+.ro-lab{font-size:12.5px;letter-spacing:.05em;color:rgba(255,255,255,.66);text-transform:uppercase;margin-top:5px;}
+.ro-num.pos{color:#7BE3AB;} .ro-num.neg{color:#FF9A9E;}
+.note{background:var(--gold-soft);border:1px solid #EAD79A;border-radius:11px;padding:12px 15px;
+  font-size:15px;line-height:1.42;color:#4a3a08;}
+.note b{color:var(--navy);}
+.statrow{display:flex;gap:10px;}
+.statbox{flex:1;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;text-align:center;}
+.statbox .v{font-size:23px;font-weight:700;color:var(--navy);font-family:"SF Mono",monospace;}
+.statbox .l{font-size:12px;color:var(--muted);margin-top:3px;letter-spacing:.02em;}
+.statbox.pos .v{color:var(--pos);} .statbox.neg .v{color:var(--neg);}
+.greeks{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.gk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;}
+.gk .gname{font-size:12px;font-weight:800;color:var(--gold-deep);letter-spacing:.06em;}
+.gk .gv{font-size:18px;font-weight:700;color:var(--navy);font-family:"SF Mono",monospace;margin-top:2px;}
+.gk .gd{font-size:11px;color:var(--muted);line-height:1.25;margin-top:2px;}
+.axt{font-size:12px;fill:var(--muted);} .axl{font-size:12px;font-weight:700;}
+.axL{font-size:13px;fill:var(--navy);font-weight:700;}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink);}
+.legend span{display:inline-flex;align-items:center;gap:6px;}
+.legend i{width:14px;height:4px;border-radius:2px;display:inline-block;}
+.tbl{width:100%;border-collapse:collapse;font-size:17px;}
+.tbl th{background:var(--navy);color:#fff;font-weight:700;padding:9px 12px;text-align:left;font-size:14px;letter-spacing:.03em;}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);}
+.tbl tr:nth-child(even) td{background:var(--panel);}
+.tbl .num{font-family:"SF Mono",monospace;text-align:right;}
+.gloss{display:grid;grid-template-columns:1fr 1fr;gap:11px 26px;}
+.term{display:flex;gap:11px;align-items:flex-start;font-size:16px;line-height:1.35;}
+.term .t{flex:0 0 auto;font-weight:800;color:var(--navy);min-width:118px;}
+.term .d{color:var(--muted);}
+#bar{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--gold),#f4d27a);z-index:50;transition:width .25s;}
+#nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:50;
+  display:flex;align-items:center;gap:4px;background:rgba(6,10,71,.78);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 8px;box-shadow:0 10px 30px rgba(0,0,0,.4);}
+#nav button{border:none;background:transparent;color:#fff;cursor:pointer;width:36px;height:36px;border-radius:50%;
+  font-size:17px;display:grid;place-items:center;transition:background .15s;}
+#nav button:hover{background:rgba(255,255,255,.16);}
+#counter{color:#fff;font-family:"SF Mono",monospace;font-size:13px;font-weight:700;padding:0 12px;letter-spacing:.04em;}
+#counter b{color:var(--gold);}
+#jump{position:fixed;top:14px;right:16px;z-index:50;background:rgba(6,10,71,.8);color:#fff;
+  border:1px solid rgba(255,255,255,.18);border-radius:9px;padding:7px 10px;font-size:12.5px;
+  font-family:inherit;max-width:260px;cursor:pointer;}
+#jump option{background:#0b1158;color:#fff;}
+#help{position:fixed;bottom:22px;right:18px;z-index:50;color:rgba(255,255,255,.55);font-size:12px;
+  letter-spacing:.05em;font-family:"SF Mono",monospace;}
+@media (max-width:560px){#help{display:none;}#jump{max-width:150px;}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="wrap"><div id="stage">
+
+<section class="slide cover" data-title="Title - Foreign Currency Derivatives">
+  <div class="glow"></div>
+  <div class="eyebrow">FIRE 473 &middot; International Finance</div>
+  <h1>Foreign Currency<br>Derivatives</h1>
+  <div class="sub">Futures <span class="amp">&amp;</span> Options</div>
+  <div class="meta">
+    <span class="pill">Chapter 7 &middot; Multinational Business Finance, 16e</span>
+    <span class="pill">Eiteman &middot; Stonehill &middot; Moffett</span>
+    <span class="pill solid">Live demo &middot; 10 hands-on tools</span>
+  </div>
+  <div class="auth">Use the arrow keys or the buttons below to move &middot; jump menu top-right</div>
+</section>
+
+<section class="slide" data-title="Why derivatives matter">
+  <div class="kicker">Chapter 7 &middot; Opening</div>
+  <h1 class="title">Powerful tools &mdash; in the right hands</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="quote">"The range of derivatives contracts is limited only by the imagination of man."</div>
+      <div class="cite">&mdash; <b>Warren Buffett</b>, Berkshire Hathaway Annual Report, 2002</div>
+      <p class="lead" style="margin-top:24px">A <span class="k">derivative</span> takes its value from an underlying asset &mdash; here, a currency. Managers use them for two very different jobs.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card nv"><h3>Speculation</h3><p>Take a position to profit from where you think an exchange rate is headed.</p></div>
+      <div class="card gd"><h3 style="color:var(--navy)">Hedging</h3><p>Reduce the risk in everyday corporate cash flows. (We cover this later, in Chapter 9.)</p></div>
+      <div class="note"><b>A word of caution.</b> The history of finance is littered with firms ruined by reckless use of derivatives. The problem is rarely the tool &mdash; it is user error.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Learning objectives">
+  <div class="kicker">Roadmap</div>
+  <h1 class="title">What you will be able to do</h1>
+  <div class="rule"></div>
+  <div class="body grid2" style="align-content:start;gap:18px 24px">
+    <div class="card"><span class="chip">7.1</span><p style="margin-top:12px">Explain how foreign currency <b>futures</b> are quoted, valued, and used for speculation.</p></div>
+    <div class="card"><span class="chip">7.2</span><p style="margin-top:12px">Explore <b>buying and writing options</b> in terms of risk and return.</p></div>
+    <div class="card"><span class="chip">7.3</span><p style="margin-top:12px">Describe how option value splits into <b>intrinsic value</b> and <b>time value</b>.</p></div>
+    <div class="card"><span class="chip">7.4</span><p style="margin-top:12px">Examine how option value reacts to spot, rates, volatility, and time &mdash; the <b>Greeks</b>.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="How this deck works">
+  <div class="kicker">How this deck works</div>
+  <h1 class="title">Read it &mdash; then play with it</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <ul class="list">
+        <li><b>Part 1</b> &mdash; Foreign currency futures</li>
+        <li><b>Part 2</b> &mdash; Foreign currency options</li>
+        <li><b>Part 3</b> &mdash; Option pricing &amp; valuation</li>
+        <li><b>Part 4</b> &mdash; Pricing sensitivity: the Greeks</li>
+        <li><b>Mini-case</b> &mdash; The Ups &amp; Downs of Volatility (COVID, 2020)</li>
+        <li><b>Appendix</b> &mdash; The option-pricing formula</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3>10 live tools, no coding needed</h3>
+      <p>Throughout the deck you'll find interactive calculators marked <span class="chip g" style="font-size:11px">LIVE TOOL</span>. Drag a slider, click a button, and the charts update instantly &mdash; every number is computed live in your browser.</p>
+      <p style="margin-top:14px;color:rgba(255,255,255,.78);font-size:15px">Nothing to install. The whole presentation is a single file that runs offline.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide divider dark" data-title="Part 1 - Futures">
+  <div class="partno">7.1</div>
+  <div class="pk">Part One</div>
+  <h2>Foreign Currency Futures</h2>
+  <div class="drule"></div>
+  <div class="dsub">A standardized, exchange-traded cousin of the forward contract &mdash; favored by speculators for its liquidity.</div>
+</section>
+
+<section class="slide" data-title="What is a currency future?">
+  <div class="kicker">7.1 &middot; Foreign Currency Futures</div>
+  <h1 class="title">What is a foreign currency future?</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">An agreement for the <span class="k">future delivery of a standard amount</span> of foreign exchange, at a <span class="k">fixed time, place, and price</span>.</p>
+      <ul class="list" style="margin-top:14px">
+        <li>An <b>alternative to a forward</b> &mdash; but traded on an organized exchange, not bank-to-bank.</li>
+        <li>Like futures for commodities (cattle, lumber, gold) and interest-bearing deposits.</li>
+        <li>In the U.S., the key venue is the <b>International Monetary Market</b> of the CME.</li>
+      </ul>
+    </div>
+    <div class="card gd">
+      <span class="casebar">Quick contrast</span>
+      <p style="margin-top:14px"><b>Forward:</b> custom, bank &amp; client, settled at maturity.</p>
+      <p><b>Future:</b> standardized, exchange &amp; clearinghouse, marked to market every day.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Contract specifications">
+  <div class="kicker">7.1 &middot; Foreign Currency Futures</div>
+  <h1 class="title">Contract specifications &mdash; Mexican peso</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <ul class="list tight">
+        <li><b>Notional principal:</b> each contract = <b>500,000 pesos</b>. Trades in whole multiples.</li>
+        <li><b>Quotation:</b> American terms &mdash; U.S. dollars per peso (e.g., $0.10958 = MXN 1).</li>
+        <li><b>Maturity:</b> the third Wednesday of certain months; last trading day is the Monday before.</li>
+        <li><b>Settle price:</b> the closing price used to revalue the contract each day.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="tag">Exhibit 7.1 &middot; CME peso futures</div>
+      <table class="tbl" style="margin-top:10px">
+        <tr><th>Maturity</th><th class="num">Open</th><th class="num">Settle</th><th class="num">Open Int.</th></tr>
+        <tr><td>March</td><td class="num">0.10953</td><td class="num">0.10958</td><td class="num">34,481</td></tr>
+        <tr><td>June</td><td class="num">0.10790</td><td class="num">0.10773</td><td class="num">3,405</td></tr>
+        <tr><td>Sept</td><td class="num">0.10615</td><td class="num">0.10573</td><td class="num">1,481</td></tr>
+      </table>
+      <p class="muted" style="font-size:14px;margin-top:10px">"Open interest" = number of contracts still outstanding.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Margin &amp; marked-to-market">
+  <div class="kicker">7.1 &middot; Foreign Currency Futures</div>
+  <h1 class="title">Margin &amp; marked-to-market</h1>
+  <div class="rule"></div>
+  <div class="body grid3" style="align-content:start">
+    <div class="card"><h3>Initial margin</h3><p>A good-faith deposit (collateral) posted up front &mdash; cash, T-bills, or a bank letter of credit.</p></div>
+    <div class="card"><h3>Marked to market</h3><p>Every day the contract is revalued at the closing price; gains and losses are settled in cash <b>daily</b>.</p></div>
+    <div class="card"><h3>Maintenance &amp; variation</h3><p>A minimum balance must be kept; the daily cash payment to restore it is the <b>variation margin</b>.</p></div>
+    <div class="card nv" style="grid-column:1/-1"><h3>Why businesses dislike this</h3><p>Daily marking means frequent <b>margin calls</b> &mdash; more cash-management hassle than corporates usually want, even though no payment leaves the firm on most days.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Trading mechanics">
+  <div class="kicker">7.1 &middot; Foreign Currency Futures</div>
+  <h1 class="title">How a futures trade actually closes</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <ul class="list tight">
+        <li>Only about <b>5%</b> of contracts end in physical delivery of the currency.</li>
+        <li>Most traders close out early by taking the <b>opposite position</b> &mdash; a "round turn."</li>
+        <li>You pay a single-price <b>commission</b> to a broker (unlike the interbank bid/offer).</li>
+      </ul>
+    </div>
+    <div class="card gd">
+      <h3 style="color:var(--navy)">Counterparty risk &mdash; handled</h3>
+      <p>Every contract is with the exchange <b>clearinghouse</b>, not the other trader. The clearinghouse &mdash; owned and guaranteed by all exchange members &mdash; stands behind both sides, so you never worry the other party will default.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Speculating: long vs short">
+  <div class="kicker">7.1 &middot; Foreign Currency Futures</div>
+  <h1 class="title">Speculating: long and short positions</h1>
+  <div class="rule"></div>
+  <div class="body grid2" style="align-content:start;gap:20px 24px">
+    <div class="card">
+      <span class="chip">SHORT</span>
+      <p style="margin-top:12px">You expect the currency to <b>fall</b>. Selling a contract locks in a price to sell at.</p>
+      <span class="eq" style="margin-top:12px">Value = <span class="r">&minus;</span> Notional &times; (Spot &minus; Futures)</span>
+    </div>
+    <div class="card">
+      <span class="chip g">LONG</span>
+      <p style="margin-top:12px">You expect the currency to <b>rise</b>. Buying a contract locks in a price to buy at.</p>
+      <span class="eq" style="margin-top:12px">Value = <span class="g">+</span> Notional &times; (Spot &minus; Futures)</span>
+    </div>
+    <div class="card nv" style="grid-column:1/-1"><p>All you really need is a <b>directional view</b> &mdash; an opinion on where the rate will be at maturity. "Spot" is the rate then; "Futures" is the price you locked in today.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Worked example - short">
+  <div class="kicker">Worked Example &middot; Laura Cervantes</div>
+  <h1 class="title">A winning short position</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div class="worked">
+      <div class="step"><span class="n">1</span><div>Laura believes the peso will <b>fall</b>. She <b>sells</b> one March contract (500,000 MXN) at the settle price <b>$0.10958</b>.</div></div>
+      <div class="step"><span class="n">2</span><div>At maturity the spot rate falls to <b>$0.09500</b> &mdash; she was right.</div></div>
+      <div class="step"><span class="n">3</span><div><span class="eq" style="margin:0">= &minus;500,000 &times; ($0.09500 &minus; $0.10958)</span></div></div>
+      <div class="step"><span class="n">4</span><div>Profit = <span class="pos">+$7,290</span>. "Laura buys at $0.09500 and sells at $0.10958 per peso."</div></div>
+    </div>
+    <div class="card gd" style="align-self:center">
+      <div class="stat" style="color:var(--pos)">+$7,290</div>
+      <div class="statlab">Profit on one contract</div>
+      <p style="margin-top:14px;font-size:16px">The short position is entered as a <b>negative</b> notional. A falling spot, below the locked-in futures price, is the win.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Worked example - long">
+  <div class="kicker">Worked Example &middot; Laura Cervantes</div>
+  <h1 class="title">A long position &mdash; both ways</h1>
+  <div class="rule"></div>
+  <div class="body grid2" style="align-content:start;gap:20px 24px">
+    <div class="card">
+      <span class="chip g">She's right</span>
+      <p style="margin-top:10px">Buys March at $0.10958; spot rises to <b>$0.11000</b>.</p>
+      <span class="eq">= 500,000 &times; ($0.11000 &minus; $0.10958)</span>
+      <div class="stat" style="color:var(--pos);font-size:30px">+$210</div>
+    </div>
+    <div class="card">
+      <span class="chip">She's wrong</span>
+      <p style="margin-top:10px">Inflation news; peso drops to <b>$0.08000</b>.</p>
+      <span class="eq">= 500,000 &times; ($0.08000 &minus; $0.10958)</span>
+      <div class="stat" style="color:var(--neg);font-size:30px">&minus;$14,790</div>
+    </div>
+    <div class="card nv" style="grid-column:1/-1"><p>Same lock-in price, opposite outcomes. With futures, the loss is <b>not</b> capped &mdash; which is exactly the difference we'll see with options next.</p></div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Futures Simulator">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 1</span>
+    <span class="t-name">Futures Speculation Simulator</span>
+    <span class="t-hint">Drag the spot rate &mdash; watch the profit move</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div><div class="fieldlab">Your position</div><div class="seg g" id="t1pos"><button class="on" data-v="long">Long (buy)</button><button data-v="short">Short (sell)</button></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Spot rate at maturity (US$ / peso)</span><span class="val" id="t1spotV">0.0950</span></div><input type="range" id="t1spot" min="0.080" max="0.115" step="0.0005" value="0.0950"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Number of contracts</span><span class="val" id="t1ctV">1</span></div><input type="range" id="t1ct" min="1" max="10" step="1" value="1"></div>
+      <div class="readout split"><div><div class="ro-num" id="t1pl">+$0</div><div class="ro-lab">Your profit / loss</div></div></div>
+      <div class="note" id="t1exp">...</div>
+      <div class="muted" style="font-size:13px">Locked-in futures price $0.10958 &middot; contract = 500,000 MXN</div>
+    </div>
+    <div class="viz">
+      <div id="t1viz"></div>
+      <div class="legend"><span><i style="background:var(--navy)"></i>Profit / loss line</span><span><i style="background:var(--gold-deep)"></i>Break-even (futures price)</span><span><i style="background:var(--navy-500)"></i>Today's spot setting</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Futures vs forwards">
+  <div class="kicker">7.1 &middot; Foreign Currency Futures</div>
+  <h1 class="title">Futures vs. forward contracts</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <table class="tbl" style="font-size:18px">
+      <tr><th>Feature</th><th>Futures</th><th>Forwards</th></tr>
+      <tr><td><b>Where traded</b></td><td>Organized exchange floor</td><td>Bank-to-customer, over the counter</td></tr>
+      <tr><td><b>Size &amp; terms</b></td><td>Standardized</td><td>Customized to the firm's needs</td></tr>
+      <tr><td><b>Settlement</b></td><td>Marked to market daily</td><td>Settled at maturity</td></tr>
+      <tr><td><b>Collateral</b></td><td>Margin required</td><td>Usually none up front</td></tr>
+      <tr><td><b>Preferred by</b></td><td>Speculators &amp; individuals (liquidity)</td><td>Corporations (simplicity)</td></tr>
+    </table>
+    <div class="card nv" style="margin-top:18px"><p>Rule of thumb: <b>corporate treasurers reach for forwards; financial speculators reach for futures.</b></p></div>
+  </div>
+</section>
+
+<section class="slide divider dark" data-title="Part 2 - Options">
+  <div class="partno">7.2</div>
+  <div class="pk">Part Two</div>
+  <h2>Foreign Currency Options</h2>
+  <div class="drule"></div>
+  <div class="dsub">The right &mdash; but not the obligation &mdash; to trade currency at a set price. A valuable choice with a known, limited cost.</div>
+</section>
+
+<section class="slide" data-title="What is an option?">
+  <div class="kicker">7.2 &middot; Foreign Currency Options</div>
+  <h1 class="title">The right, but not the obligation</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">A contract giving the buyer the <span class="k">right</span> &mdash; but not the obligation &mdash; to buy or sell a set amount of foreign exchange at a fixed price, for a set time.</p>
+      <p class="lead" style="margin-top:14px">That little phrase, "<span class="k">but not the obligation</span>," is everything: the owner holds a valuable choice.</p>
+    </div>
+    <div class="card gd">
+      <h3 style="color:var(--navy)">Like a concert ticket</h3>
+      <p>You have the right to attend, but you're not forced to. The most you can lose is what you paid for the ticket. And if you change your mind, you can sell it to someone else.</p>
+      <p style="margin-top:12px"><b>An option buyer can never lose more than the premium paid.</b></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Option fundamentals">
+  <div class="kicker">7.2 &middot; Foreign Currency Options</div>
+  <h1 class="title">The vocabulary of options</h1>
+  <div class="rule"></div>
+  <div class="body grid2" style="align-content:start;gap:18px 24px">
+    <div class="card"><h3>Two types</h3><p><b>Call</b> = right to <b>buy</b> the currency.<br><b>Put</b> = right to <b>sell</b> the currency.</p></div>
+    <div class="card"><h3>Two sides</h3><p><b>Holder</b> = the buyer (owns the choice).<br><b>Writer / grantor</b> = the seller (takes the premium).</p></div>
+    <div class="card nv" style="grid-column:1/-1">
+      <h3>Three price elements of every option</h3>
+      <p><b>1 &middot; Strike (exercise) rate</b> &mdash; the rate at which you may buy or sell &nbsp;&middot;&nbsp; <b>2 &middot; Premium</b> &mdash; the price/value of the option itself &nbsp;&middot;&nbsp; <b>3 &middot; Spot rate</b> &mdash; the actual rate in the market now.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="American/European &amp; moneyness">
+  <div class="kicker">7.2 &middot; Foreign Currency Options</div>
+  <h1 class="title">When you can exercise &mdash; and "moneyness"</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <ul class="list tight">
+        <li><b>American option</b> &mdash; exercise any time up to expiration.</li>
+        <li><b>European option</b> &mdash; exercise only on the expiration date.</li>
+        <li>They price almost the same, because a holder usually <b>sells</b> the option rather than exercising &mdash; keeping its leftover time value.</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="border-left:5px solid var(--navy-500)"><h3>In-the-money (ITM)</h3><p>Would be profitable to exercise now (ignoring premium).</p></div>
+      <div class="card" style="border-left:5px solid var(--gold)"><h3>At-the-money (ATM)</h3><p>Strike equals the spot rate.</p></div>
+      <div class="card" style="border-left:5px solid var(--neg)"><h3>Out-of-the-money (OTM)</h3><p>Would not be profitable to exercise now.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Moneyness Explorer">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 2</span>
+    <span class="t-name">Moneyness Explorer</span>
+    <span class="t-hint">Slide the spot rate across the strike</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div><div class="fieldlab">Option type</div><div class="seg" id="t2type"><button class="on" data-v="call">Call (buy SF)</button><button data-v="put">Put (sell SF)</button></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Spot rate (US$ / Swiss franc)</span><span class="val" id="t2spotV">0.585</span></div><input type="range" id="t2spot" min="0.550" max="0.620" step="0.001" value="0.585"></div>
+      <div class="muted" style="font-size:13px">Strike fixed at $0.585 / SF</div>
+      <div class="readout split"><div><div class="ro-num" id="t2label" style="font-size:26px">At-the-money</div><div class="ro-lab">Current status</div></div></div>
+      <div class="statbox" id="t2intrBox"><div class="v" id="t2intr">$0.000</div><div class="l">Intrinsic value (gain if exercised now)</div></div>
+      <div class="note" id="t2exp">...</div>
+    </div>
+    <div class="viz"><div id="t2viz"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Options markets">
+  <div class="kicker">7.2 &middot; Foreign Currency Options</div>
+  <h1 class="title">Where options trade</h1>
+  <div class="rule"></div>
+  <div class="body grid3" style="align-content:start">
+    <div class="card"><h3>Over-the-counter (OTC)</h3><p>Banks write custom options &mdash; any amount, strike, or maturity. Tailored, but you bear the writer's <b>counterparty risk</b>.</p></div>
+    <div class="card"><h3>Organized exchanges</h3><p>Standardized contracts on the <b>Philadelphia Stock Exchange</b> and CME, guaranteed by a clearinghouse (the Options Clearing Corporation).</p></div>
+    <div class="card"><h3>Digital trading</h3><p>Platforms like <b>FXall</b> blend both &mdash; custom terms with instant, "straight-through" electronic pricing.</p></div>
+    <div class="card gd" style="grid-column:1/-1"><p>Option pricing took off after the <b>Black&ndash;Scholes model (1973)</b> &mdash; since adapted into hundreds of commercial forms.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Reading option quotes">
+  <div class="kicker">7.2 &middot; Foreign Currency Options</div>
+  <h1 class="title">Reading an option quote &mdash; Swiss franc</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="tag">Exhibit 7.2 &middot; U.S. cents per SF &middot; 62,500 SF / contract</div>
+      <table class="tbl" style="margin-top:10px;font-size:16px">
+        <tr><th>Strike</th><th class="num">Call &middot; Aug</th><th class="num">Put &middot; Aug</th></tr>
+        <tr><td>57.0</td><td class="num">1.13</td><td class="num">0.10</td></tr>
+        <tr><td>58.0</td><td class="num">0.71</td><td class="num">0.27</td></tr>
+        <tr style="outline:2px solid var(--gold)"><td>58.5</td><td class="num">0.50</td><td class="num">0.50</td></tr>
+        <tr><td>59.0</td><td class="num">0.30</td><td class="num">0.90</td></tr>
+      </table>
+    </div>
+    <div class="card nv">
+      <h3>"August 58.5 call" &mdash; three prices</h3>
+      <p><b>Spot</b> = 58.51&cent; ($0.5851) per franc.<br><b>Strike</b> = 58.5 &rarr; $0.5850.<br><b>Premium</b> = 0.50&cent; &rarr; $0.0050 per franc.</p>
+      <p style="margin-top:12px">One contract = 62,500 &times; $0.0050 = <b style="color:var(--gold)">$312.50</b>. Premium, cost, price, and value all mean the same thing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Buyer of a call">
+  <div class="kicker">7.2 &middot; The Four Positions</div>
+  <h1 class="title">Buyer of a call &mdash; limited loss, unlimited gain</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">Hans buys the Aug 58.5 call: strike $0.585, premium $0.005.</p>
+      <ul class="list tight" style="margin-top:10px">
+        <li>If spot stays below $0.585 &rarr; walk away, lose only the <b>$0.005</b> premium.</li>
+        <li>If spot is $0.595 &rarr; buy at $0.585, sell at $0.595.</li>
+      </ul>
+      <span class="eq">Profit = Spot &minus; (Strike + Premium) = $0.595 &minus; $0.590 = <span class="g">$0.005</span></span>
+      <span class="eq">Break-even = Strike + Premium = $0.590</span>
+    </div>
+    <div id="s22viz" class="card" style="padding:14px"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Writer of a call">
+  <div class="kicker">7.2 &middot; The Four Positions</div>
+  <h1 class="title">Writer of a call &mdash; limited gain, unlimited loss</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">The seller's payoff is the mirror image. What the holder gains, the writer loses.</p>
+      <ul class="list tight" style="margin-top:10px">
+        <li>If the call expires worthless &rarr; keep the full <b>$0.005</b> premium.</li>
+        <li>If exercised above the strike &rarr; must deliver at $0.585. A "naked" writer must buy at spot and eat the loss.</li>
+      </ul>
+      <span class="eq">Max profit = the premium &nbsp;&middot;&nbsp; Loss = <span class="r">unlimited</span> as spot rises</span>
+      <p class="muted" style="font-size:15px;margin-top:8px">An unattractive payoff alone &mdash; usually written as part of a larger strategy.</p>
+    </div>
+    <div id="s23viz" class="card" style="padding:14px"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Buyer of a put">
+  <div class="kicker">7.2 &middot; The Four Positions</div>
+  <h1 class="title">Buyer of a put &mdash; profit when the currency falls</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">A put buyer wants to <b>sell</b> at the strike when the market drops.</p>
+      <ul class="list tight" style="margin-top:10px">
+        <li>Spot falls to $0.575 &rarr; deliver at $0.585, buy back at $0.575.</li>
+      </ul>
+      <span class="eq">Profit = Strike &minus; (Spot + Premium) = $0.585 &minus; $0.580 = <span class="g">$0.005</span></span>
+      <span class="eq">Break-even = Strike &minus; Premium = $0.580</span>
+      <p class="muted" style="font-size:15px;margin-top:8px">Almost unlimited profit (max when the currency hits zero); loss capped at the premium.</p>
+    </div>
+    <div id="s24viz" class="card" style="padding:14px"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Writer of a put">
+  <div class="kicker">7.2 &middot; The Four Positions</div>
+  <h1 class="title">Writer of a put &mdash; limited gain, unlimited loss</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">Note the symmetry with the put buyer around strike and break-even.</p>
+      <ul class="list tight" style="margin-top:10px">
+        <li>Spot above $0.585 &rarr; buyer walks; writer keeps the <b>$0.005</b>.</li>
+        <li>Spot below break-even ($0.580) &rarr; writer loses more than the premium.</li>
+      </ul>
+      <span class="eq">Profit = Premium &minus; (Strike &minus; Spot) = $0.005 &minus; $0.010 = <span class="r">&minus;$0.005</span></span>
+      <p class="muted" style="font-size:15px;margin-top:8px">Same shape as a call writer: <b>limited profit, large potential loss.</b></p>
+    </div>
+    <div id="s25viz" class="card" style="padding:14px"></div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Option Payoff Explorer">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 3</span>
+    <span class="t-name">Option Strategy Payoff Explorer</span>
+    <span class="t-hint">Flip between all four positions</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div style="display:flex;gap:10px"><div><div class="fieldlab">Type</div><div class="seg sm" id="t3type"><button class="on" data-v="call">Call</button><button data-v="put">Put</button></div></div>
+      <div><div class="fieldlab">Side</div><div class="seg sm g" id="t3side"><button class="on" data-v="buy">Buy</button><button data-v="write">Write</button></div></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Strike price ($/SF)</span><span class="val" id="t3strikeV">0.585</span></div><input type="range" id="t3strike" min="0.560" max="0.610" step="0.0025" value="0.585"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Premium ($/SF)</span><span class="val" id="t3premV">0.005</span></div><input type="range" id="t3prem" min="0.000" max="0.020" step="0.0005" value="0.005"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Spot at expiration ($/SF)</span><span class="val" id="t3spotV">0.595</span></div><input type="range" id="t3spot" min="0.555" max="0.615" step="0.0005" value="0.595"></div>
+      <div class="statrow"><div class="statbox"><div class="v" id="t3pl">$0.000</div><div class="l">Profit / loss per franc</div></div><div class="statbox"><div class="v" id="t3be">$0.590</div><div class="l">Break-even</div></div></div>
+      <div class="note" id="t3exp">...</div>
+    </div>
+    <div class="viz"><div id="t3viz"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Case - KiKo options">
+  <div class="kicker">Global Finance in Practice 7.2</div>
+  <h1 class="title">When options bite back: the KiKo disaster</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <span class="casebar">South Korea &middot; 2006&ndash;2008</span>
+      <ul class="list tight" style="margin-top:14px">
+        <li>Korean banks sold exporters <b>knock-in / knock-out</b> options betting the won would stay range-bound.</li>
+        <li>To make them "free," banks sold calls in <b>multiples</b> of the puts bought &mdash; the "turbo" feature.</li>
+        <li>In 2008 the won fell hard, the calls <b>knocked in</b>, and the multiplied notional produced massive losses.</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3>The lesson</h3>
+      <p>Hundreds of lawsuits followed. For GM Daewoo, losses neared <b style="color:var(--gold)">$1 billion</b>. Complexity plus hidden leverage &mdash; not the option itself &mdash; is what destroys firms.</p>
+      <p style="margin-top:12px;color:rgba(255,255,255,.78);font-size:15px"><i>Caveat emptor</i> &mdash; buyer beware.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Strategy Picker">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 4</span>
+    <span class="t-name">Strategy Picker &amp; Profit Calculator</span>
+    <span class="t-hint">Tell it your view &mdash; it picks the trade</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div><div class="fieldlab">My view on the foreign currency vs. the US$</div><div class="seg g" id="t4view"><button class="on" data-v="rise">Will RISE &uarr;</button><button data-v="fall">Will FALL &darr;</button></div></div>
+      <div class="readout" id="t4rec" style="background:var(--gold);color:#3b2c00"><div class="ro-num" style="font-size:24px;color:#3b2c00" id="t4recT">Buy a CALL</div><div class="ro-lab" style="color:#6a5200" id="t4recS">...</div></div>
+      <div class="fieldlab" style="margin-top:4px">Check a specific outcome</div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Strike ($ / unit)</span><span class="val" id="t4strikeV">0.650</span></div><input type="range" id="t4strike" min="0.500" max="0.800" step="0.005" value="0.650"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Premium ($ / unit)</span><span class="val" id="t4premV">0.005</span></div><input type="range" id="t4prem" min="0.000" max="0.050" step="0.001" value="0.005"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">If spot ends at ($ / unit)</span><span class="val" id="t4spotV">0.700</span></div><input type="range" id="t4spot" min="0.400" max="0.900" step="0.005" value="0.700"></div>
+      <div class="statrow"><div class="statbox"><div class="v" id="t4gross">$0.000</div><div class="l">Gross profit</div></div><div class="statbox"><div class="v" id="t4net">$0.000</div><div class="l">Net (after premium)</div></div><div class="statbox"><div class="v" id="t4be">$0.000</div><div class="l">Break-even</div></div></div>
+    </div>
+    <div class="viz"><div id="t4viz"></div></div>
+  </div>
+</section>
+
+<section class="slide divider dark" data-title="Part 3 - Pricing &amp; valuation">
+  <div class="partno">7.3</div>
+  <div class="pk">Part Three</div>
+  <h2>Option Pricing &amp; Valuation</h2>
+  <div class="drule"></div>
+  <div class="dsub">Every premium is two pieces: what the option is worth right now, plus the value of what it might still become.</div>
+</section>
+
+<section class="slide" data-title="Intrinsic + time value">
+  <div class="kicker">7.3 &middot; Pricing &amp; Valuation</div>
+  <h1 class="title">Total value = intrinsic + time</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <span class="eq" style="font-size:20px;border-left-color:var(--gold);background:var(--gold-soft)">Premium = <span class="b">Intrinsic value</span> + Time value</span>
+      <ul class="list tight" style="margin-top:14px">
+        <li><b>Intrinsic value</b> &mdash; the gain if you exercised <b>right now</b>. Zero until the option is in-the-money.</li>
+        <li><b>Time value</b> &mdash; the extra you'll pay today for the <b>chance</b> the rate moves further in-the-money before expiry.</li>
+        <li>At expiration, time value is zero &mdash; value equals intrinsic value.</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3>Six inputs set the premium</h3>
+      <p>Spot rate &middot; strike rate &middot; forward rate &middot; volatility &middot; time to maturity &middot; the two interest rates. We'll meet each one as a "Greek" in Part 4.</p>
+      <p style="margin-top:12px;color:rgba(255,255,255,.78);font-size:15px">Example deck-wide: a 90-day, $1.70/&pound; call with a $0.033/&pound; premium.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Intrinsic &amp; time value table">
+  <div class="kicker">7.3 &middot; Pricing &amp; Valuation</div>
+  <h1 class="title">Decomposing the $1.70/&pound; call</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="tag">Exhibit 7.8 &middot; U.S. cents per &pound; &middot; 90-day call, strike $1.70</div>
+    <table class="tbl" style="margin-top:10px">
+      <tr><th>Spot ($/&pound;)</th><th>Money</th><th class="num">Premium</th><th class="num">Intrinsic</th><th class="num">Time</th></tr>
+      <tr><td>1.75</td><td>In-the-money</td><td class="num">6.37</td><td class="num">5.00</td><td class="num">1.37</td></tr>
+      <tr><td>1.70</td><td>At-the-money</td><td class="num">3.30</td><td class="num">0.00</td><td class="num">3.30</td></tr>
+      <tr><td>1.65</td><td>Out-of-the-money</td><td class="num">1.37</td><td class="num">0.00</td><td class="num">1.37</td></tr>
+    </table>
+    <div class="card gd" style="margin-top:16px"><p>An out-of-the-money option is <b>pure time value</b> &mdash; you're buying hope. Notice the symmetry of time value either side of the strike.</p></div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Value Decomposer">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 5</span>
+    <span class="t-name">Intrinsic + Time Value Decomposer</span>
+    <span class="t-hint">Shrink the days &mdash; watch time value melt</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Spot rate ($ / &pound;)</span><span class="val" id="t5spotV">1.700</span></div><input type="range" id="t5spot" min="1.550" max="1.850" step="0.0025" value="1.700"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Days to maturity</span><span class="val" id="t5daysV">90</span></div><input type="range" id="t5days" min="1" max="180" step="1" value="90"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Volatility (% per year)</span><span class="val" id="t5volV">10.0%</span></div><input type="range" id="t5vol" min="4" max="20" step="0.5" value="10"></div>
+      <div class="statrow"><div class="statbox"><div class="v" id="t5prem">3.30</div><div class="l">Premium (&cent;/&pound;)</div></div><div class="statbox"><div class="v" id="t5intr">0.00</div><div class="l">Intrinsic</div></div><div class="statbox"><div class="v" id="t5time">3.30</div><div class="l">Time value</div></div></div>
+      <div class="note" id="t5exp">...</div>
+      <div class="muted" style="font-size:13px">Strike $1.70 &middot; both rates 8% &middot; priced with Garman&ndash;Kohlhagen</div>
+    </div>
+    <div class="viz">
+      <div id="t5viz"></div>
+      <div class="legend"><span><i style="background:var(--navy)"></i>Total premium</span><span><i style="background:var(--gold-deep)"></i>Intrinsic value</span><span><i style="background:#bcd9ff;height:10px"></i>Time value (shaded)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Case - Krieger &amp; the kiwi">
+  <div class="kicker">Global Finance in Practice 7.3</div>
+  <h1 class="title">Andrew Krieger vs. the New Zealand kiwi</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <span class="casebar">Bankers Trust &middot; 1987</span>
+      <ul class="list tight" style="margin-top:14px">
+        <li>After the Oct 1987 crash, the world dumped dollars and bought kiwis; Krieger thought it was an over-reaction.</li>
+        <li>Combining spot, forward, and <b>options</b>, he shorted ~200 million kiwi &mdash; reportedly more than New Zealand's entire money supply.</li>
+        <li>The kiwi fell; he made <b>millions</b> for the bank.</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3>The kicker</h3>
+      <p>Krieger was reportedly paid just <b style="color:var(--gold)">$3 million</b> on a ~$300 million profit &mdash; and resigned. Conviction, leverage, and time value, all at once.</p>
+      <p style="margin-top:12px;color:rgba(255,255,255,.78);font-size:14px">"We may have taken too big a position for that market." &mdash; the bank's CEO</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide divider dark" data-title="Part 4 - The Greeks">
+  <div class="partno">7.4</div>
+  <div class="pk">Part Four</div>
+  <h2>Pricing Sensitivity:<br>The Greeks</h2>
+  <div class="drule"></div>
+  <div class="dsub">How the premium reacts to each moving part &mdash; spot, time, volatility, and interest rates.</div>
+</section>
+
+<section class="slide" data-title="Six sensitivities">
+  <div class="kicker">7.4 &middot; Pricing Sensitivity</div>
+  <h1 class="title">Six levers &mdash; five with Greek names</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <ul class="list tight">
+        <li><b>Delta</b> &mdash; sensitivity to the spot rate</li>
+        <li><b>Theta</b> &mdash; sensitivity to time passing</li>
+        <li><b>Lambda</b> &mdash; sensitivity to volatility</li>
+        <li><b>Rho</b> &mdash; sensitivity to the home interest rate</li>
+        <li><b>Phi</b> &mdash; sensitivity to the foreign interest rate</li>
+        <li><b>Strike choice</b> &mdash; the sixth lever (no Greek)</li>
+      </ul>
+    </div>
+    <div class="card gd">
+      <h3 style="color:var(--navy)">Everything orbits the forward rate</h3>
+      <p>Options are priced around the <b>forward rate</b> &mdash; which already bundles the spot rate and both interest rates. The model centers a probability distribution on the forward, with no built-in bullish or bearish bias.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Delta">
+  <div class="kicker">7.4 &middot; The Greeks</div>
+  <h1 class="title">Delta &mdash; sensitivity to the spot rate</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <span class="eq">Delta = &Delta; premium &divide; &Delta; spot rate</span>
+      <ul class="list tight" style="margin-top:12px">
+        <li>For our ATM call, delta &asymp; <b>0.5</b>: a 1&cent; rise in spot lifts the premium ~&frac12;&cent;.</li>
+        <li>Calls run <b>0 &rarr; +1</b>; puts run <b>0 &rarr; &minus;1</b>.</li>
+        <li>Deeper in-the-money &rarr; delta toward 1; deeper out &rarr; delta toward 0.</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <h3>Rule of thumb &amp; gamma</h3>
+      <p>A high delta (0.7&ndash;0.8+) signals a high chance of expiring in-the-money. <b>Gamma</b> measures how fast delta itself moves &mdash; the basis for delta-neutral hedging.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Theta">
+  <div class="kicker">7.4 &middot; The Greeks</div>
+  <h1 class="title">Theta &mdash; the cost of time passing</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <span class="eq">Theta = &Delta; premium &divide; &Delta; time</span>
+      <ul class="list tight" style="margin-top:12px">
+        <li>Decay follows the <b>square root of time</b> &mdash; not a straight line.</li>
+        <li>At 90 days, ~0.02&cent;/day is lost; at 15 days, ~0.05&cent;/day. It accelerates near expiry.</li>
+        <li>A 3-month option costs only <b>1.73&times;</b> a 1-month &mdash; so two 3-months &ne; one 6-month.</li>
+      </ul>
+    </div>
+    <div class="card gd">
+      <h3 style="color:var(--navy)">Rule of thumb</h3>
+      <p>Longer maturities are usually better value: more flexibility, and far less day-to-day time decay to fight.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Time Decay">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 6</span>
+    <span class="t-name">Time-Decay (Theta) Visualizer</span>
+    <span class="t-hint">Slide toward expiry &mdash; feel it accelerate</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div><div class="fieldlab">Moneyness</div><div class="seg" id="t6money"><button data-v="otm">OTM</button><button class="on" data-v="atm">ATM</button><button data-v="itm">ITM</button></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Days left to expiration</span><span class="val" id="t6daysV">90</span></div><input type="range" id="t6days" min="2" max="180" step="1" value="90"></div>
+      <div class="statbox"><div class="v" id="t6theta" style="color:var(--neg)">&minus;0.02</div><div class="l">Value lost per day right now (&cent;/&pound;)</div></div>
+      <div class="note" id="t6exp">...</div>
+      <div class="card" style="padding:12px"><p style="font-size:15px;margin:0"><b>6-month &asymp; 2.45&times;</b> the 1-month premium &middot; <b>12-month &asymp; 3.46&times;</b>. Price grows with &radic;time, not linearly.</p></div>
+    </div>
+    <div class="viz">
+      <div id="t6viz"></div>
+      <div class="legend"><span><i style="background:var(--navy)"></i>Premium as time runs out</span><span><i style="background:var(--navy-500)"></i>Where you are now</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Lambda (volatility)">
+  <div class="kicker">7.4 &middot; The Greeks</div>
+  <h1 class="title">Lambda &mdash; the volatility lever</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead"><span class="k">Volatility</span> = the standard deviation of daily % moves in the rate. Higher volatility &rarr; higher chance of finishing in-the-money &rarr; higher premium.</p>
+      <span class="eq" style="margin-top:14px">Doubling volatility roughly <b class="b">doubles</b> an ATM option's price</span>
+    </div>
+    <div class="card nv">
+      <h3>Three views of volatility</h3>
+      <p><b>Historic</b> &mdash; measured from the recent past.<br><b>Forward-looking</b> &mdash; history, adjusted for expected events.<br><b>Implied</b> &mdash; "the answer to the test," backed out of the option's market price.</p>
+      <p style="margin-top:12px;color:rgba(255,255,255,.78);font-size:14px">Volatility is the one input no one can observe &mdash; the trader's true judgment call.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Live Option Pricer">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 7</span>
+    <span class="t-name">Live Option Pricer &middot; Garman&ndash;Kohlhagen</span>
+    <span class="t-hint">Defaults reproduce the textbook example</span>
+  </div>
+  <div class="console" style="grid-template-columns:340px 1fr">
+    <div class="controls">
+      <div><div class="fieldlab">Option type</div><div class="seg" id="t7type"><button class="on" data-v="call">Call</button><button data-v="put">Put</button></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Spot ($/&pound;)</span><span class="val" id="t7spotV">1.700</span></div><input type="range" id="t7spot" min="1.40" max="2.00" step="0.005" value="1.70"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Strike ($/&pound;)</span><span class="val" id="t7strikeV">1.700</span></div><input type="range" id="t7strike" min="1.40" max="2.00" step="0.005" value="1.70"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Home rate (US$) %</span><span class="val" id="t7rdV">8.0%</span></div><input type="range" id="t7rd" min="0" max="12" step="0.25" value="8"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Foreign rate (&pound;) %</span><span class="val" id="t7rfV">8.0%</span></div><input type="range" id="t7rf" min="0" max="12" step="0.25" value="8"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Days to maturity</span><span class="val" id="t7daysV">90</span></div><input type="range" id="t7days" min="7" max="365" step="1" value="90"></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Volatility % / yr</span><span class="val" id="t7volV">10.0%</span></div><input type="range" id="t7vol" min="2" max="30" step="0.5" value="10"></div>
+    </div>
+    <div class="viz">
+      <div style="display:flex;gap:12px;align-items:stretch">
+        <div class="readout" style="flex:1.2"><div class="ro-num" id="t7prem">$0.0330</div><div class="ro-lab">Premium per &pound; &nbsp;&middot;&nbsp; <span id="t7pct">1.94%</span> of spot</div></div>
+        <div class="statbox" style="display:flex;flex-direction:column;justify-content:center"><div class="v" id="t7fwd">1.7000</div><div class="l">Forward rate</div></div>
+      </div>
+      <div class="greeks">
+        <div class="gk"><div class="gname">&Delta; DELTA</div><div class="gv" id="t7delta">+0.50</div><div class="gd">per 1&cent; spot up</div></div>
+        <div class="gk"><div class="gname">&Theta; THETA</div><div class="gv" id="t7theta">&minus;0.02</div><div class="gd">per day</div></div>
+        <div class="gk"><div class="gname">&Lambda; LAMBDA</div><div class="gv" id="t7vega">+0.30</div><div class="gd">per 1pt vol up</div></div>
+        <div class="gk"><div class="gname">&Rho; RHO</div><div class="gv" id="t7rho">+0.20</div><div class="gd">per 1pt US$ rate up</div></div>
+        <div class="gk"><div class="gname">&Phi; PHI</div><div class="gv" id="t7phi">&minus;0.20</div><div class="gd">per 1pt &pound; rate up</div></div>
+        <div class="gk" style="background:var(--gold-soft);border-color:#EAD79A"><div class="gname" style="color:var(--navy)">CHECK</div><div class="gv" id="t7check" style="font-size:14px">matches book</div><div class="gd">ATM 90-day = $0.033</div></div>
+      </div>
+      <div id="t7viz" style="flex:1;min-height:0"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Rho &amp; Phi (interest rates)">
+  <div class="kicker">7.4 &middot; The Greeks</div>
+  <h1 class="title">Rho &amp; Phi &mdash; the interest-rate levers</h1>
+  <div class="rule"></div>
+  <div class="body grid2" style="align-content:start;gap:20px 24px">
+    <div class="card"><span class="chip">RHO &middot; home rate</span><span class="eq" style="margin-top:10px">Rho = &Delta; premium &divide; &Delta; home rate</span><p>US$ rate 8% &rarr; 9% raises the call premium $0.033 &rarr; $0.035. <b class="pos">Rho &asymp; +0.2</b>.</p></div>
+    <div class="card"><span class="chip">PHI &middot; foreign rate</span><span class="eq" style="margin-top:10px">Phi = &Delta; premium &divide; &Delta; foreign rate</span><p>&pound; rate 8% &rarr; 9% lowers the call premium $0.033 &rarr; $0.031. <b class="neg">Phi &asymp; &minus;0.2</b>.</p></div>
+    <div class="card nv" style="grid-column:1/-1"><p>It works <b>through the forward rate</b>: a wider rate gap changes the forward discount, which moves the premium. Rule of thumb &mdash; buy a foreign-currency call <b>before</b> the home rate rises.</p></div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Greeks Explorer">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 8</span>
+    <span class="t-name">Greeks Visual Explorer</span>
+    <span class="t-hint">Pick one lever &mdash; see its curve &amp; slope</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div><div class="fieldlab">Which lever to vary</div><div class="seg wrap sm" id="t8factor"><button class="on" data-v="spot">Spot</button><button data-v="time">Time</button><button data-v="vol">Volatility</button><button data-v="rd">Home rate</button><button data-v="rf">Foreign rate</button></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab" id="t8lab">Spot ($/&pound;)</span><span class="val" id="t8valV">1.700</span></div><input type="range" id="t8val" min="1.50" max="1.90" step="0.005" value="1.70"></div>
+      <div class="readout split"><div><div class="ro-num" id="t8slope" style="font-size:24px">+0.50</div><div class="ro-lab" id="t8slopeL">Delta &mdash; change at this point</div></div></div>
+      <div class="note" id="t8exp">...</div>
+      <div class="muted" style="font-size:13px">Base: ATM call &middot; $1.70 strike &middot; 8% / 8% &middot; 90 days &middot; 10% vol</div>
+    </div>
+    <div class="viz">
+      <div id="t8viz"></div>
+      <div class="legend"><span><i style="background:var(--navy)"></i>Premium curve</span><span><i style="background:var(--gold-deep)"></i>Tangent (the Greek)</span><span><i style="background:var(--navy-500)"></i>Current setting</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Greeks summary">
+  <div class="kicker">7.4 &middot; Summary</div>
+  <h1 class="title">The Greeks at a glance</h1>
+  <div class="rule"></div>
+  <div class="body">
+    <table class="tbl" style="font-size:17px">
+      <tr><th>Greek</th><th>Reacts to a change in...</th><th>Effect on a call premium</th></tr>
+      <tr><td><b>Delta</b></td><td>Spot rate</td><td>Higher delta &rarr; more likely to finish in-the-money</td></tr>
+      <tr><td><b>Theta</b></td><td>Time to expiration</td><td>Fairly flat until the final ~30 days, then drops fast</td></tr>
+      <tr><td><b>Lambda</b></td><td>Volatility</td><td>Premium rises as volatility rises</td></tr>
+      <tr><td><b>Rho</b></td><td>Home interest rate</td><td>Higher home rate &rarr; higher call premium</td></tr>
+      <tr><td><b>Phi</b></td><td>Foreign interest rate</td><td>Higher foreign rate &rarr; lower call premium</td></tr>
+    </table>
+    <div class="card gd" style="margin-top:14px"><p><b>Prudence in practice:</b> don't confuse luck with talent &mdash; the "gambler's dilemma." Technology isn't the danger; human user error is.</p></div>
+  </div>
+</section>
+
+<section class="slide divider dark" data-title="Mini-case - Volatility">
+  <div class="partno">&#9733;</div>
+  <div class="pk">Mini-Case</div>
+  <h2>The Ups &amp; Downs<br>of Volatility</h2>
+  <div class="drule"></div>
+  <div class="dsub">From the calmest currency markets in 40 years to the COVID shock &mdash; and what a "black swan" really means.</div>
+</section>
+
+<section class="slide" data-title="Record-low volatility, 2020">
+  <div class="kicker">Mini-Case &middot; January 2020</div>
+  <h1 class="title">A sea of glass</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">After the U.S.&ndash;China trade truce, JP Morgan's Global FX Volatility Index hit a record low of <span class="k">5.18</span> &mdash; calmer than any point in 20 years.</p>
+      <ul class="list tight" style="margin-top:12px">
+        <li>Calm markets make currency options <b>extremely cheap</b>.</li>
+        <li>History warned: every prior record low was followed by a sharp jump in volatility.</li>
+      </ul>
+    </div>
+    <div class="card nv">
+      <div class="stat" style="color:var(--gold)">5.18</div>
+      <div class="statlab" style="color:rgba(255,255,255,.7)">JPM Global FX Vol Index &middot; Jan 17, 2020</div>
+      <p style="margin-top:14px">"It would prove to be the true bottom before the bounce."</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="COVID volatility spike">
+  <div class="kicker">Mini-Case &middot; March 2020</div>
+  <h1 class="title">Then came COVID</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">A global pandemic plus a collapse in oil prices sent currency volatilities soaring within weeks.</p>
+      <ul class="list tight" style="margin-top:12px">
+        <li>Implied volatility on ATM <b>yen</b> calls spiked to ~<b>16%</b>; the <b>euro</b> to ~<b>13%</b>.</li>
+        <li>Major currencies recovered in 2&ndash;3 months; the peso and real took longer.</li>
+        <li>"Investors are more volatile than investments."</li>
+      </ul>
+    </div>
+    <div class="card gd">
+      <h3 style="color:var(--navy)">The dream: a third eye</h3>
+      <p>Every trader wished they could see the future. They couldn't &mdash; and option models, built on the recent past, never priced March 2020 in advance.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Volatility Time Machine">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 9</span>
+    <span class="t-name">Volatility Time Machine &middot; 2000&ndash;2021</span>
+    <span class="t-hint">Drag the marker or jump to an event</span>
+  </div>
+  <div class="console">
+    <div class="controls">
+      <div><div class="fieldlab">Jump to an event</div><div class="seg wrap sm" id="t9ev"><button data-v="7">Low '07</button><button data-v="8">GFC '08</button><button data-v="14">Low '14</button><button class="on" data-v="20">Record low '20</button><button data-v="c">COVID</button></div></div>
+      <div class="ctrl"><div class="ctrl-top"><span class="ctrl-lab">Move through time</span><span class="val" id="t9dateV">Jan 2020</span></div><input type="range" id="t9pos" min="0" max="100" step="0.01" value="94.13"></div>
+      <div class="readout split"><div><div class="ro-num" id="t9val" style="color:var(--gold)">5.18</div><div class="ro-lab">FX Volatility Index level</div></div></div>
+      <div class="note" id="t9ctx">...</div>
+      <div class="muted" style="font-size:12px">Illustrative reconstruction anchored to values cited in the textbook; exact daily path approximated.</div>
+    </div>
+    <div class="viz"><div id="t9viz"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Black-Scholes &amp; its holes">
+  <div class="kicker">Mini-Case &middot; Models &amp; their limits</div>
+  <h1 class="title">Even the inventor saw the holes</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <div class="quote" style="font-size:26px">"The Black&ndash;Scholes formula is still around, even though it depends on 10 unrealistic assumptions."</div>
+      <div class="cite">&mdash; <b>Fischer Black</b>, co-creator of option pricing theory</div>
+    </div>
+    <div class="card nv">
+      <h3>His advice</h3>
+      <p>"<b>Buy volatility</b> if you think it will rise; <b>sell volatility</b> if you think it will fall." A core flaw: the model assumes volatility is known and fixed. It isn't.</p>
+      <p style="margin-top:12px;color:rgba(255,255,255,.78);font-size:15px">He warned that far out-of-the-money options are <b style="color:var(--gold)">extremely</b> sensitive to volatility.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Tail risk &amp; black swans">
+  <div class="kicker">Mini-Case &middot; Tail Risk</div>
+  <h1 class="title">Fat tails &amp; the black swan</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">Nassim Taleb: just because an event has never been recorded doesn't mean it can't happen. Normal-curve models <b>underestimate</b> the extremes &mdash; the "fat tails."</p>
+      <p class="muted" style="font-size:16px;margin-top:10px">"What is a surprise to the turkey is not a surprise to the butcher."</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <div class="card" style="border-left:5px solid var(--navy-500)"><h3>1 &middot; Rarity</h3><p>A shock or surprise to the observer.</p></div>
+      <div class="card" style="border-left:5px solid var(--gold)"><h3>2 &middot; Extremeness</h3><p>A major impact.</p></div>
+      <div class="card" style="border-left:5px solid var(--pos)"><h3>3 &middot; Retrospective predictability</h3><p>Rationalized as "obvious" &mdash; but only in hindsight.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide tool" data-title="TOOL - Fat Tails &amp; Barbell">
+  <div class="t-head">
+    <span class="badge live"><span class="dot"></span>Live Tool 10</span>
+    <span class="t-name">Fat Tails &amp; the Barbell Strategy</span>
+    <span class="t-hint">Fatten the tails &middot; tune the barbell</span>
+  </div>
+  <div class="console" style="grid-template-columns:1fr 1fr">
+    <div class="viz">
+      <div class="fieldlab">Tail risk &middot; normal vs. reality</div>
+      <div id="t10dist"></div>
+      <div class="ctrl" style="margin-top:6px"><div class="ctrl-top"><span class="ctrl-lab">How fat are the tails?</span><span class="val" id="t10tailV">moderate</span></div><input type="range" id="t10tail" min="0" max="100" step="1" value="45"></div>
+      <div class="statbox"><div class="v"><span id="t10pn">0.27%</span> &rarr; <span id="t10pf" style="color:var(--neg)">3.4%</span></div><div class="l">Chance of a &gt;3&sigma; "extreme" &mdash; normal vs. fat-tailed</div></div>
+    </div>
+    <div class="viz">
+      <div class="fieldlab">Taleb's barbell &middot; mostly safe + a little lottery</div>
+      <div id="t10bar"></div>
+      <div class="ctrl" style="margin-top:6px"><div class="ctrl-top"><span class="ctrl-lab">Share in safe assets</span><span class="val" id="t10safeV">90%</span></div><input type="range" id="t10safe" min="60" max="99" step="1" value="90"></div>
+      <div class="note" id="t10exp">...</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Mini-case questions">
+  <div class="kicker">Mini-Case &middot; Discussion</div>
+  <h1 class="title">Questions to take away</h1>
+  <div class="rule"></div>
+  <div class="body grid3" style="align-content:start">
+    <div class="card"><span class="chip">Q1</span><p style="margin-top:12px">Should the options market have <b>predicted</b> the events of March 2020?</p></div>
+    <div class="card"><span class="chip">Q2</span><p style="margin-top:12px">Does the 2020 pandemic <b>fulfill the three criteria</b> for a black-swan event?</p></div>
+    <div class="card"><span class="chip">Q3</span><p style="margin-top:12px">At the Jan 2020 record-low volatility, what should a <b>black-swan investor</b> have done?</p></div>
+    <div class="card gd" style="grid-column:1/-1"><p><b>A hint for Q3:</b> volatility was a record low, so options were cheap. Buying cheap volatility &mdash; far-OTM "lottery tickets" &mdash; is exactly the barbell play.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Appendix - the formula">
+  <div class="kicker">Appendix &middot; Pricing Theory</div>
+  <h1 class="title">The formula behind the tools</h1>
+  <div class="rule"></div>
+  <div class="body cols">
+    <div>
+      <p class="lead">The European-style currency option model &mdash; Black&ndash;Scholes adapted for two interest rates (Garman&ndash;Kohlhagen).</p>
+      <span class="eq" style="font-size:16px">C = e<sup>&minus;r<sub>f</sub>T</sup> &middot; S &middot; N(d&#8321;) &minus; E &middot; e<sup>&minus;r<sub>d</sub>T</sup> &middot; N(d&#8322;)</span>
+      <span class="eq" style="font-size:15px">d&#8321; = [ ln(S/E) + (r<sub>d</sub> &minus; r<sub>f</sub> + &sigma;&sup2;&frasl;2)&middot;T ] &frasl; (&sigma;&radic;T)&nbsp;&nbsp;&middot;&nbsp;&nbsp;d&#8322; = d&#8321; &minus; &sigma;&radic;T</span>
+      <p class="muted" style="font-size:14px">Spot is discounted at the foreign rate; the strike at the home rate. N( ) is the cumulative normal.</p>
+    </div>
+    <div class="card nv">
+      <h3>The textbook check</h3>
+      <p>S = E = $1.70, both rates 8%, 90 days, 10% vol &rarr; d&#8321; = .025, d&#8322; = &minus;.025 &rarr; N's of .51 and .49 &rarr;</p>
+      <div class="stat" style="color:var(--gold);font-size:34px">$0.033/&pound;</div>
+      <p style="margin-top:8px;color:rgba(255,255,255,.78);font-size:14px">Every live tool in this deck runs exactly this engine.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Key terms">
+  <div class="kicker">Reference &middot; Glossary</div>
+  <h1 class="title">Key terms</h1>
+  <div class="rule"></div>
+  <div class="body gloss" style="align-content:start">
+    <div class="term"><span class="t">Call / Put</span><span class="d">Right to buy / right to sell foreign currency.</span></div>
+    <div class="term"><span class="t">Strike rate</span><span class="d">Agreed exchange rate in the contract.</span></div>
+    <div class="term"><span class="t">Premium</span><span class="d">The cost &mdash; and market value &mdash; of the option.</span></div>
+    <div class="term"><span class="t">Notional</span><span class="d">Contract size in total currency value.</span></div>
+    <div class="term"><span class="t">Marked to market</span><span class="d">Daily revaluation, with cash settled each day.</span></div>
+    <div class="term"><span class="t">Counterparty risk</span><span class="d">Risk the other side can't fulfill the contract.</span></div>
+    <div class="term"><span class="t">ITM / ATM / OTM</span><span class="d">In / at / out of the money vs. the strike.</span></div>
+    <div class="term"><span class="t">Intrinsic value</span><span class="d">The gain if exercised immediately.</span></div>
+    <div class="term"><span class="t">Time value</span><span class="d">Premium above intrinsic &mdash; value of the chance.</span></div>
+    <div class="term"><span class="t">Delta / Gamma</span><span class="d">Premium's sensitivity to spot; and delta's own change.</span></div>
+    <div class="term"><span class="t">Theta</span><span class="d">Premium change as time to expiry shrinks.</span></div>
+    <div class="term"><span class="t">Lambda</span><span class="d">Premium change from a change in volatility.</span></div>
+    <div class="term"><span class="t">Rho / Phi</span><span class="d">Sensitivity to the home / foreign interest rate.</span></div>
+    <div class="term"><span class="t">Volatility</span><span class="d">Std. dev. of daily percentage rate moves.</span></div>
+  </div>
+</section>
+
+<section class="slide cover" data-title="Summary &amp; close">
+  <div class="glow"></div>
+  <div class="eyebrow">Chapter 7 &middot; Wrap-up</div>
+  <h1 style="font-size:60px">Five things to remember</h1>
+  <div style="margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;max-width:1080px">
+    <div style="display:flex;gap:12px"><span class="chip g">1</span><p style="margin:0;color:rgba(255,255,255,.9);font-size:18px">Futures are standardized, exchange-traded forwards &mdash; marked to market daily.</p></div>
+    <div style="display:flex;gap:12px"><span class="chip g">2</span><p style="margin:0;color:rgba(255,255,255,.9);font-size:18px">An option buyer's loss is capped at the premium; a writer's loss can be huge.</p></div>
+    <div style="display:flex;gap:12px"><span class="chip g">3</span><p style="margin:0;color:rgba(255,255,255,.9);font-size:18px">Premium = intrinsic value + time value; OTM options are pure time value.</p></div>
+    <div style="display:flex;gap:12px"><span class="chip g">4</span><p style="margin:0;color:rgba(255,255,255,.9);font-size:18px">The Greeks measure sensitivity to spot, time, volatility, and rates.</p></div>
+    <div style="display:flex;gap:12px;grid-column:1/-1"><span class="chip g">5</span><p style="margin:0;color:rgba(255,255,255,.9);font-size:18px">Volatility is the one unknowable input &mdash; and the home of black-swan risk.</p></div>
+  </div>
+  <div class="auth">FIRE 473 &middot; Multinational Business Finance, 16e &middot; Chapter 7</div>
+</section>
+
+</div></div>
+
+<div id="nav">
+  <button id="prev" aria-label="Previous">&lsaquo;</button>
+  <span id="counter"><b id="cur">1</b> / <span id="tot">54</span></span>
+  <button id="next" aria-label="Next">&rsaquo;</button>
+</div>
+<select id="jump" title="Jump to a slide"></select>
+<div id="help">arrows to navigate &middot; M for menu</div>
+<script>
+"use strict";
+var MIN='\u2212', CENT='\u00A2', GBP='\u00A3';
+function clamp(v,a,b){return v<a?a:(v>b?b:v);}
+function f(x,d){var p=Math.pow(10,d);return (Math.round(x*p)/p).toFixed(d);}
+function sgn(x,d){return (x>=0?'+':MIN)+f(Math.abs(x),d);}
+function fx(d){return function(v){return f(v,d);};}
+function fsgn(d){return function(v){return (v>=0?'+':MIN)+f(Math.abs(v),d);};}
+function normCDF(x){
+  var s=x<0?-1:1; var z=Math.abs(x)/Math.SQRT2;
+  var t=1/(1+0.3275911*z);
+  var y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-z*z);
+  return 0.5*(1+s*y);
+}
+function normPDF(x,mu,sd){mu=mu||0;sd=sd||1;var z=(x-mu)/sd;return Math.exp(-z*z/2)/(sd*Math.sqrt(2*Math.PI));}
+function gk(S,X,rd,rf,sig,T,type){
+  if(T<=0) return type==='call'?Math.max(S-X,0):Math.max(X-S,0);
+  if(sig<=0) sig=1e-6;
+  var sq=Math.sqrt(T);
+  var d1=(Math.log(S/X)+(rd-rf+sig*sig/2)*T)/(sig*sq);
+  var d2=d1-sig*sq;
+  var dfF=Math.exp(-rf*T), dfD=Math.exp(-rd*T);
+  if(type==='call') return S*dfF*normCDF(d1)-X*dfD*normCDF(d2);
+  return X*dfD*normCDF(-d2)-S*dfF*normCDF(-d1);
+}
+function fwd(S,rd,rf,T){return S*Math.exp((rd-rf)*T);}
+function ticksArr(min,max,n,fmt){var a=[],step=(max-min)/(n-1);for(var i=0;i<n;i++){var v=min+step*i;a.push({v:v,l:fmt(v)});}return a;}
+function chart(o){
+  var W=o.w,H=o.h,m=Object.assign({l:62,r:22,t:18,b:46},o.m||{});
+  var iw=W-m.l-m.r, ih=H-m.t-m.b, xr=o.x, yr=o.y;
+  function sx(x){return m.l+(x-xr[0])/(xr[1]-xr[0])*iw;}
+  function sy(y){return m.t+(1-(y-yr[0])/(yr[1]-yr[0]))*ih;}
+  var P=['<rect x="'+m.l+'" y="'+m.t+'" width="'+iw+'" height="'+ih+'" fill="#fff" stroke="#D7DDF1"/>'];
+  (o.yticks||[]).forEach(function(t){var y=sy(t.v);P.push('<line x1="'+m.l+'" y1="'+y+'" x2="'+(m.l+iw)+'" y2="'+y+'" stroke="#EEF1FB"/>');P.push('<text x="'+(m.l-8)+'" y="'+(y+4)+'" text-anchor="end" class="axt">'+t.l+'</text>');});
+  (o.xticks||[]).forEach(function(t){var x=sx(t.v);P.push('<line x1="'+x+'" y1="'+m.t+'" x2="'+x+'" y2="'+(m.t+ih)+'" stroke="#EEF1FB"/>');P.push('<text x="'+x+'" y="'+(m.t+ih+20)+'" text-anchor="middle" class="axt">'+t.l+'</text>');});
+  (o.areas||[]).forEach(function(a){
+    var up=a.upper.map(function(p){return sx(p[0]).toFixed(1)+','+sy(clamp(p[1],yr[0],yr[1])).toFixed(1);});
+    var lo=a.lower.slice().reverse().map(function(p){return sx(p[0]).toFixed(1)+','+sy(clamp(p[1],yr[0],yr[1])).toFixed(1);});
+    P.push('<polygon points="'+up.concat(lo).join(' ')+'" fill="'+a.color+'" fill-opacity="'+(a.opacity||0.18)+'" stroke="none"/>');
+  });
+  (o.hlines||[]).forEach(function(l){var y=sy(l.y);P.push('<line x1="'+m.l+'" y1="'+y+'" x2="'+(m.l+iw)+'" y2="'+y+'" stroke="'+(l.color||'#9aa3c8')+'" stroke-width="'+(l.w||1)+'" '+(l.dash?'stroke-dasharray="'+l.dash+'"':'')+'/>');if(l.label)P.push('<text x="'+(m.l+iw-6)+'" y="'+(y-5)+'" text-anchor="end" class="axt" fill="'+(l.color||'#9aa3c8')+'">'+l.label+'</text>');});
+  (o.vlines||[]).forEach(function(l){var x=sx(l.x);P.push('<line x1="'+x+'" y1="'+m.t+'" x2="'+x+'" y2="'+(m.t+ih)+'" stroke="'+(l.color||'#9aa3c8')+'" stroke-width="'+(l.w||1)+'" '+(l.dash?'stroke-dasharray="'+l.dash+'"':'')+'/>');if(l.label)P.push('<text x="'+(x+4)+'" y="'+(m.t+13)+'" class="axt" fill="'+(l.color||'#9aa3c8')+'">'+l.label+'</text>');});
+  (o.lines||[]).forEach(function(s){
+    var pts=s.points.filter(function(p){return isFinite(p[1]);}).map(function(p){return sx(p[0]).toFixed(1)+','+sy(clamp(p[1],yr[0],yr[1])).toFixed(1);}).join(' ');
+    P.push('<polyline points="'+pts+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.w||2.6)+'" '+(s.dash?'stroke-dasharray="'+s.dash+'"':'')+' stroke-linejoin="round" stroke-linecap="round"/>');
+  });
+  (o.marks||[]).forEach(function(p){
+    var X=sx(p.x),Y=sy(clamp(p.y,yr[0],yr[1]));
+    P.push('<circle cx="'+X.toFixed(1)+'" cy="'+Y.toFixed(1)+'" r="'+(p.r||5.5)+'" fill="'+(p.color||'#0A1172')+'" stroke="#fff" stroke-width="2">'+(p.title?'<title>'+p.title+'</title>':'')+'</circle>');
+    if(p.label)P.push('<text x="'+(X+(p.lx||9))+'" y="'+(Y+(p.ly||-9))+'" class="axl" fill="'+(p.color||'#0A1172')+'">'+p.label+'</text>');
+  });
+  if(o.xlab)P.push('<text x="'+(m.l+iw/2)+'" y="'+(H-7)+'" text-anchor="middle" class="axL">'+o.xlab+'</text>');
+  if(o.ylab)P.push('<text transform="translate(15,'+(m.t+ih/2)+') rotate(-90)" text-anchor="middle" class="axL">'+o.ylab+'</text>');
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="cv" preserveAspectRatio="xMidYMid meet">'+P.join('')+'</svg>';
+}
+function payoffPoints(type,side,strike,prem,xr,n){
+  n=n||120;var pts=[],step=(xr[1]-xr[0])/n;
+  for(var i=0;i<=n;i++){var s=xr[0]+step*i;var v;
+    if(type==='call') v=Math.max(s-strike,0)-prem; else v=Math.max(strike-s,0)-prem;
+    if(side==='write') v=-v; pts.push([s,v]);}
+  return pts;
+}
+function $(id){return document.getElementById(id);}
+function segv(id){var el=$(id);var on=el&&el.querySelector('.on');return on?on.getAttribute('data-v'):null;}
+function bindSeg(id,fn){var el=$(id);if(!el)return;el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.classList.contains('on'))return;var ch=el.children;for(var i=0;i<ch.length;i++)ch[i].classList.toggle('on',ch[i]===b);fn();});}
+function bindIn(id,fn){var el=$(id);if(el)el.addEventListener('input',fn);}
+
+/* ---- static payoff sketches (slides 22-25) ---- */
+function sketch(id,type,side,strike,prem,spotMark){
+  var el=$(id); if(!el) return;
+  var xr=[0.555,0.615], pts=payoffPoints(type,side,strike,prem,xr,100);
+  var ys=pts.map(function(p){return p[1];});
+  var lim=Math.max(0.012,Math.max.apply(null,ys.map(Math.abs)))*1.18;
+  var v=(type==='call')?Math.max(spotMark-strike,0)-prem:Math.max(strike-spotMark,0)-prem; if(side==='write')v=-v;
+  var be=(type==='call')?strike+prem:strike-prem;
+  el.innerHTML=chart({w:560,h:360,x:xr,y:[-lim,lim],
+    xlab:'Spot at expiration ($/SF)',ylab:'Profit / loss ($/SF)',
+    xticks:ticksArr(0.56,0.61,4,fx(2)), yticks:ticksArr(-lim,lim,5,fsgn(3)),
+    areas:[{upper:[[xr[0],lim],[xr[1],lim]],lower:[[xr[0],0],[xr[1],0]],color:'#1E9E63',opacity:0.05},
+           {upper:[[xr[0],0],[xr[1],0]],lower:[[xr[0],-lim],[xr[1],-lim]],color:'#E0474C',opacity:0.05}],
+    hlines:[{y:0,color:'#5A628A',w:1.4}],
+    vlines:[{x:strike,color:'#BB8C17',dash:'4 3',label:'strike'},{x:be,color:'#7A82DE',dash:'4 3',label:'B/E'}],
+    lines:[{points:pts,color:'#0A1172',w:3}],
+    marks:[{x:spotMark,y:v,color:(v>=0?'#1E9E63':'#E0474C'),r:6}]});
+}
+
+/* =================== TOOL 1 - FUTURES =================== */
+function initT1(){
+  var FUT=0.10958, SIZE=500000;
+  function r(){
+    var pos=segv('t1pos'), spot=parseFloat($('t1spot').value), ct=parseInt($('t1ct').value,10);
+    $('t1spotV').textContent=f(spot,4); $('t1ctV').textContent=ct;
+    var sign=(pos==='long')?1:-1, pl=sign*ct*SIZE*(spot-FUT);
+    var el=$('t1pl'); el.textContent=(pl>=0?'+$':MIN+'$')+Math.abs(Math.round(pl)).toLocaleString();
+    el.className='ro-num '+(pl>=0?'pos':'neg');
+    var xr=[0.080,0.115], pts=[];
+    for(var i=0;i<=60;i++){var s=xr[0]+(xr[1]-xr[0])*i/60;pts.push([s,sign*ct*SIZE*(s-FUT)]);}
+    var ymax=ct*SIZE*(xr[1]-FUT), ymin=ct*SIZE*(xr[0]-FUT), lim=Math.max(Math.abs(ymax),Math.abs(ymin))*1.12;
+    $('t1viz').innerHTML=chart({w:760,h:430,x:xr,y:[-lim,lim],
+      xlab:'Spot rate at maturity (US$ / peso)', ylab:'Profit / loss (US$)',
+      xticks:ticksArr(0.080,0.115,6,fx(3)),
+      yticks:ticksArr(-lim,lim,5,function(v){return (v>=0?'+$':MIN+'$')+(Math.abs(v)>=1000?(Math.abs(v)/1000).toFixed(0)+'k':Math.round(Math.abs(v)));}),
+      hlines:[{y:0,color:'#5A628A',w:1.5}],
+      vlines:[{x:FUT,color:'#BB8C17',dash:'5 4',label:'break-even'}],
+      lines:[{points:pts,color:'#0A1172',w:3}],
+      marks:[{x:spot,y:pl,color:'#2A35B8',r:7,label:(pl>=0?'+$':MIN+'$')+Math.abs(Math.round(pl)).toLocaleString(),lx:10,ly:(pl>=0?-12:18)}]});
+    var act=(pos==='long')?'buy':'sell', exp=(pos==='long')?'rise':'fall';
+    $('t1exp').innerHTML='You agreed to <b>'+act+'</b> '+(ct*SIZE).toLocaleString()+' pesos at $0.10958. Going '+pos+' wins when the peso '+exp+'s. At a spot of $'+f(spot,4)+' you '+(pl>=0?'<b>gain</b>':'<b>lose</b>')+' $'+Math.abs(Math.round(pl)).toLocaleString()+'.';
+  }
+  bindSeg('t1pos',r);bindIn('t1spot',r);bindIn('t1ct',r);r();
+}
+
+/* =================== TOOL 2 - MONEYNESS =================== */
+function initT2(){
+  var X=0.585;
+  function r(){
+    var type=segv('t2type'), spot=parseFloat($('t2spot').value);
+    $('t2spotV').textContent=f(spot,3);
+    var intr=(type==='call')?Math.max(spot-X,0):Math.max(X-spot,0);
+    var st,col,exp, diff=spot-X;
+    if(Math.abs(diff)<0.0006){st='At-the-money';col='var(--gold-deep)';exp='Spot equals the strike. The option has no intrinsic value &mdash; only time value.';}
+    else{
+      var inM=(type==='call')?(spot>X):(spot<X);
+      if(inM){st='In-the-money';col='#7BE3AB';exp='Exercising now would be profitable (before the premium). A '+type+' gains when spot moves '+(type==='call'?'above':'below')+' the strike.';}
+      else{st='Out-of-the-money';col='#FF9A9E';exp='Not profitable to exercise now &mdash; pure time value, a bet that spot moves '+(type==='call'?'up':'down')+' before expiry.';}
+    }
+    $('t2label').textContent=st; $('t2label').style.color=col;
+    $('t2intr').textContent='$'+f(intr,3); $('t2intrBox').className='statbox'+(intr>0?' pos':'');
+    $('t2exp').innerHTML=exp;
+    var W=760,H=300, lo=0.55, hi=0.62, mg=70, iw=W-2*mg, y=150;
+    function px(v){return mg+(v-lo)/(hi-lo)*iw;}
+    var sxX=px(X), sxS=px(spot), oS,oE,iS,iE;
+    if(type==='call'){oS=lo;oE=X;iS=X;iE=hi;}else{iS=lo;iE=X;oS=X;oE=hi;}
+    var s='<svg viewBox="0 0 '+W+' '+H+'" class="cv">';
+    s+='<rect x="'+px(oS)+'" y="'+(y-26)+'" width="'+(px(oE)-px(oS))+'" height="52" fill="#FBE7E7"/>';
+    s+='<rect x="'+px(iS)+'" y="'+(y-26)+'" width="'+(px(iE)-px(iS))+'" height="52" fill="#E2F4EB"/>';
+    s+='<line x1="'+mg+'" y1="'+y+'" x2="'+(W-mg)+'" y2="'+y+'" stroke="#5A628A" stroke-width="2"/>';
+    s+='<text x="'+((px(oS)+px(oE))/2)+'" y="'+(y-38)+'" text-anchor="middle" class="axl" fill="#C0392B">OUT of the money</text>';
+    s+='<text x="'+((px(iS)+px(iE))/2)+'" y="'+(y-38)+'" text-anchor="middle" class="axl" fill="#1E9E63">IN the money</text>';
+    s+='<line x1="'+sxX+'" y1="'+(y-30)+'" x2="'+sxX+'" y2="'+(y+30)+'" stroke="#BB8C17" stroke-width="2.5" stroke-dasharray="5 4"/>';
+    s+='<text x="'+sxX+'" y="'+(y+56)+'" text-anchor="middle" class="axt" fill="#BB8C17">strike $0.585</text>';
+    s+='<polygon points="'+sxS+','+(y-9)+' '+(sxS-9)+','+(y-26)+' '+(sxS+9)+','+(y-26)+'" fill="#0A1172"/>';
+    s+='<circle cx="'+sxS+'" cy="'+y+'" r="8" fill="#2A35B8" stroke="#fff" stroke-width="2"/>';
+    s+='<text x="'+sxS+'" y="'+(y+78)+'" text-anchor="middle" class="axl" fill="#0A1172">spot $'+f(spot,3)+'</text>';
+    s+='<text x="'+mg+'" y="'+(y+78)+'" class="axt">$'+f(lo,2)+'</text><text x="'+(W-mg)+'" y="'+(y+78)+'" text-anchor="end" class="axt">$'+f(hi,2)+'</text>';
+    s+='</svg>'; $('t2viz').innerHTML=s;
+  }
+  bindSeg('t2type',r);bindIn('t2spot',r);r();
+}
+
+/* =================== TOOL 3 - PAYOFF EXPLORER =================== */
+function initT3(){
+  function r(){
+    var type=segv('t3type'), side=segv('t3side'),
+        X=parseFloat($('t3strike').value), prem=parseFloat($('t3prem').value), spot=parseFloat($('t3spot').value);
+    $('t3strikeV').textContent=f(X,4);$('t3premV').textContent=f(prem,4);$('t3spotV').textContent=f(spot,4);
+    var be=(type==='call')?X+prem:X-prem;
+    $('t3be').textContent='$'+f(be,3);
+    var v=(type==='call')?Math.max(spot-X,0)-prem:Math.max(X-spot,0)-prem; if(side==='write')v=-v;
+    var pe=$('t3pl');pe.textContent=(v>=0?'+$':MIN+'$')+f(Math.abs(v),4);pe.parentElement.className='statbox '+(v>=0?'pos':'neg');
+    var xr=[0.555,0.615], pts=payoffPoints(type,side,X,prem,xr,120);
+    var ys=pts.map(function(p){return p[1];}), lim=Math.max(0.012,Math.max.apply(null,ys.map(Math.abs)))*1.15;
+    var inM=(type==='call')?(spot>X):(spot<X);
+    $('t3viz').innerHTML=chart({w:760,h:430,x:xr,y:[-lim,lim],
+      xlab:'Spot rate at expiration (US$ / SF)', ylab:'Profit / loss (US$ / SF)',
+      xticks:ticksArr(0.56,0.61,6,fx(3)), yticks:ticksArr(-lim,lim,5,fsgn(3)),
+      areas:[{upper:[[xr[0],lim],[xr[1],lim]],lower:[[xr[0],0],[xr[1],0]],color:'#1E9E63',opacity:0.06},
+             {upper:[[xr[0],0],[xr[1],0]],lower:[[xr[0],-lim],[xr[1],-lim]],color:'#E0474C',opacity:0.06}],
+      hlines:[{y:0,color:'#5A628A',w:1.5}],
+      vlines:[{x:X,color:'#BB8C17',dash:'4 3',label:'strike'},{x:be,color:'#7A82DE',dash:'4 3',label:'break-even'}],
+      lines:[{points:pts,color:'#0A1172',w:3.2}],
+      marks:[{x:spot,y:v,color:(v>=0?'#1E9E63':'#E0474C'),r:7,label:(v>=0?'+$':MIN+'$')+f(Math.abs(v),3),lx:10,ly:(v>=0?-12:18)}]});
+    var profile=(side==='buy')
+      ?((type==='call')?'<b>Limited loss</b> (the premium), <b>unlimited profit</b> as spot rises.':'<b>Limited loss</b> (the premium), large profit as spot falls.')
+      :((type==='call')?'<b>Limited profit</b> (the premium), <b>unlimited loss</b> as spot rises.':'<b>Limited profit</b> (the premium), large loss as spot falls.');
+    $('t3exp').innerHTML=(side==='buy'?'Buying':'Writing')+' a '+type+': '+profile+' Right now this is '+(inM?'<b>in</b>':'<b>out of</b>')+' the money.';
+  }
+  bindSeg('t3type',r);bindSeg('t3side',r);bindIn('t3strike',r);bindIn('t3prem',r);bindIn('t3spot',r);r();
+}
+
+/* =================== TOOL 4 - STRATEGY PICKER =================== */
+function initT4(){
+  function r(){
+    var view=segv('t4view'), X=parseFloat($('t4strike').value), prem=parseFloat($('t4prem').value), spot=parseFloat($('t4spot').value);
+    $('t4strikeV').textContent=f(X,3);$('t4premV').textContent=f(prem,3);$('t4spotV').textContent=f(spot,3);
+    var type=(view==='rise')?'call':'put';
+    $('t4recT').textContent='Buy a '+type.toUpperCase();
+    $('t4recS').textContent=(view==='rise')
+      ? 'You expect it to rise: a call profits as spot climbs (or go LONG futures).'
+      : 'You expect it to fall: a put profits as spot drops (or go SHORT futures).';
+    var gross=(type==='call')?Math.max(spot-X,0):Math.max(X-spot,0), net=gross-prem, be=(type==='call')?X+prem:X-prem;
+    $('t4gross').textContent='$'+f(gross,3);
+    var ne=$('t4net');ne.textContent=(net>=0?'+$':MIN+'$')+f(Math.abs(net),3);ne.parentElement.className='statbox '+(net>=0?'pos':'neg');
+    $('t4be').textContent='$'+f(be,3);
+    var xr=[0.40,0.90], pts=payoffPoints(type,'buy',X,prem,xr,120);
+    var lim=Math.max(0.05,Math.max(Math.abs(0.40-X),Math.abs(0.90-X)))*1.1;
+    $('t4viz').innerHTML=chart({w:760,h:430,x:xr,y:[-lim,lim],
+      xlab:'Spot rate at expiration (US$ / unit)', ylab:'Profit / loss (US$ / unit)',
+      xticks:ticksArr(0.40,0.90,6,fx(2)), yticks:ticksArr(-lim,lim,5,fsgn(2)),
+      hlines:[{y:0,color:'#5A628A',w:1.5}],
+      vlines:[{x:X,color:'#BB8C17',dash:'4 3',label:'strike'},{x:be,color:'#7A82DE',dash:'4 3',label:'break-even'}],
+      lines:[{points:pts,color:(type==='call'?'#0A1172':'#BB8C17'),w:3.2}],
+      marks:[{x:spot,y:net,color:(net>=0?'#1E9E63':'#E0474C'),r:7,label:(net>=0?'+$':MIN+'$')+f(Math.abs(net),3),lx:10,ly:(net>=0?-12:18)}]});
+  }
+  bindSeg('t4view',r);bindIn('t4strike',r);bindIn('t4prem',r);bindIn('t4spot',r);r();
+}
+
+/* =================== TOOL 5 - VALUE DECOMPOSER =================== */
+function initT5(){
+  var X=1.70, rd=0.08, rf=0.08;
+  function r(){
+    var spot=parseFloat($('t5spot').value), days=parseInt($('t5days').value,10), vol=parseFloat($('t5vol').value)/100, T=days/365;
+    $('t5spotV').textContent=f(spot,3);$('t5daysV').textContent=days;$('t5volV').textContent=f(vol*100,1)+'%';
+    var prem=gk(spot,X,rd,rf,vol,T,'call'), intr=Math.max(spot-X,0), tv=prem-intr;
+    $('t5prem').textContent=f(prem*100,2);$('t5intr').textContent=f(intr*100,2);$('t5time').textContent=f(Math.max(tv,0)*100,2);
+    var xr=[1.55,1.85], total=[], intrL=[];
+    for(var i=0;i<=120;i++){var s=xr[0]+(xr[1]-xr[0])*i/120; total.push([s,gk(s,X,rd,rf,vol,T,'call')*100]); intrL.push([s,Math.max(s-X,0)*100]);}
+    var ymax=Math.max(8,total[total.length-1][1])*1.05;
+    $('t5viz').innerHTML=chart({w:760,h:430,x:xr,y:[0,ymax],
+      xlab:'Spot rate (US$ per pound)', ylab:'Option premium (US cents per pound)',
+      xticks:ticksArr(1.55,1.85,7,fx(2)), yticks:ticksArr(0,ymax,6,fx(1)),
+      areas:[{upper:total,lower:intrL,color:'#6FA8FF',opacity:0.30}],
+      vlines:[{x:X,color:'#BB8C17',dash:'4 3',label:'strike $1.70'},{x:spot,color:'#2A35B8',dash:'3 3'}],
+      lines:[{points:intrL,color:'#BB8C17',w:2.4},{points:total,color:'#0A1172',w:3.2}],
+      marks:[{x:spot,y:prem*100,color:'#2A35B8',r:6,label:f(prem*100,2)+CENT,lx:9,ly:-10}]});
+    $('t5exp').innerHTML='At spot $'+f(spot,3)+' with '+days+' days left, the premium of <b>'+f(prem*100,2)+CENT+'</b> is '+f(intr*100,2)+CENT+' intrinsic + '+f(Math.max(tv,0)*100,2)+CENT+' time value. As days fall toward zero, the shaded time value collapses onto the intrinsic line.';
+  }
+  bindIn('t5spot',r);bindIn('t5days',r);bindIn('t5vol',r);r();
+}
+
+/* =================== TOOL 6 - THETA =================== */
+function initT6(){
+  var X=1.70, rd=0.08, rf=0.08, vol=0.10;
+  function spotFor(mn){return mn==='itm'?1.74:(mn==='otm'?1.66:1.70);}
+  function r(){
+    var money=segv('t6money'), days=parseInt($('t6days').value,10), S=spotFor(money);
+    $('t6daysV').textContent=days;
+    var T=days/365;
+    var p0=gk(S,X,rd,rf,vol,T,'call'), p1=gk(S,X,rd,rf,vol,Math.max(T-1/365,0),'call'), theta=(p1-p0)*100;
+    $('t6theta').textContent=(theta>=0?'+':MIN)+f(Math.abs(theta),3);
+    var xr=[0,180], pts=[];
+    for(var d=180;d>=1;d--){pts.push([d,gk(S,X,rd,rf,vol,d/365,'call')*100]);}
+    var ymax=Math.max(4,gk(S,X,rd,rf,vol,180/365,'call')*100)*1.08;
+    $('t6viz').innerHTML=chart({w:760,h:430,x:xr,y:[0,ymax],
+      xlab:'Days remaining to expiration  (expiry at left)', ylab:'Option premium (US cents per pound)',
+      xticks:ticksArr(0,180,7,fx(0)), yticks:ticksArr(0,ymax,6,fx(1)),
+      vlines:[{x:days,color:'#2A35B8',dash:'4 3',label:days+'d'}],
+      lines:[{points:pts,color:'#0A1172',w:3.2}],
+      marks:[{x:days,y:p0*100,color:'#2A35B8',r:6,label:f(p0*100,2)+CENT,lx:9,ly:-10}]});
+    $('t6exp').innerHTML='With '+days+' days left, this '+money.toUpperCase()+' option loses about <b>'+f(Math.abs(theta),3)+CENT+' per day</b>. Slide toward expiry: the curve steepens, so each passing day costs more than the last.';
+  }
+  bindSeg('t6money',r);bindIn('t6days',r);r();
+}
+
+/* =================== TOOL 7 - PRICER =================== */
+function initT7(){
+  function r(){
+    var type=segv('t7type'),
+        S=parseFloat($('t7spot').value), X=parseFloat($('t7strike').value),
+        rd=parseFloat($('t7rd').value)/100, rf=parseFloat($('t7rf').value)/100,
+        days=parseInt($('t7days').value,10), vol=parseFloat($('t7vol').value)/100, T=days/365;
+    $('t7spotV').textContent=f(S,3);$('t7strikeV').textContent=f(X,3);
+    $('t7rdV').textContent=f(rd*100,1)+'%';$('t7rfV').textContent=f(rf*100,1)+'%';
+    $('t7daysV').textContent=days;$('t7volV').textContent=f(vol*100,1)+'%';
+    var prem=gk(S,X,rd,rf,vol,T,type);
+    $('t7prem').textContent='$'+f(prem,4);
+    $('t7pct').textContent=f(prem/S*100,2)+'%';
+    $('t7fwd').textContent=f(fwd(S,rd,rf,T),4);
+    var dS=0.01, dV=0.01, dR=0.01, dT=1/365;
+    var delta=(gk(S+dS,X,rd,rf,vol,T,type)-prem)*100;
+    var theta=(gk(S,X,rd,rf,vol,Math.max(T-dT,0),type)-prem)*100;
+    var vega =(gk(S,X,rd,rf,vol+dV,T,type)-prem)*100;
+    var rho  =(gk(S,X,rd+dR,rf,vol,T,type)-prem)*100;
+    var phi  =(gk(S,X,rd,rf+dR,vol,T,type)-prem)*100;
+    $('t7delta').textContent=sgn(delta,2);$('t7theta').textContent=sgn(theta,2);
+    $('t7vega').textContent=sgn(vega,2);$('t7rho').textContent=sgn(rho,2);$('t7phi').textContent=sgn(phi,2);
+    var isBook=(Math.abs(S-1.70)<1e-9&&Math.abs(X-1.70)<1e-9&&Math.abs(rd-0.08)<1e-9&&Math.abs(rf-0.08)<1e-9&&days===90&&Math.abs(vol-0.10)<1e-9&&type==='call');
+    $('t7check').textContent=isBook?('match $'+f(prem,4)):('$'+f(prem,4));
+    var xr=[Math.min(S,X)-0.25,Math.max(S,X)+0.25], pts=[];
+    for(var i=0;i<=100;i++){var s=xr[0]+(xr[1]-xr[0])*i/100;pts.push([s,gk(s,X,rd,rf,vol,T,type)*100]);}
+    var ymax=Math.max.apply(null,pts.map(function(p){return p[1];}))*1.1;
+    $('t7viz').innerHTML=chart({w:760,h:200,m:{l:48,r:18,t:12,b:32},x:xr,y:[0,Math.max(ymax,2)],
+      ylab:'cents',
+      xticks:ticksArr(xr[0],xr[1],5,fx(2)), yticks:ticksArr(0,Math.max(ymax,2),4,fx(1)),
+      vlines:[{x:X,color:'#BB8C17',dash:'3 3'},{x:S,color:'#2A35B8',dash:'3 3'}],
+      lines:[{points:pts,color:'#0A1172',w:2.8}],
+      marks:[{x:S,y:prem*100,color:'#2A35B8',r:5}]});
+  }
+  ['t7spot','t7strike','t7rd','t7rf','t7days','t7vol'].forEach(function(id){bindIn(id,r);});
+  bindSeg('t7type',r);r();
+}
+
+/* =================== TOOL 8 - GREEKS EXPLORER =================== */
+function initT8(){
+  var base={S:1.70,X:1.70,rd:0.08,rf:0.08,vol:0.10,days:90};
+  var cfg={
+    spot:{lab:'Spot ($/'+GBP+')',fname:'spot rate',min:1.50,max:1.90,step:0.005,val:1.70,fmt:fx(3),xlab:'Spot rate (US$ per pound)',gname:'Delta',nat:0.01,unit:'per 1'+CENT+' spot rise',
+      cur:function(){return parseFloat($('t8val').value);}, prem:function(v){return gk(v,base.X,base.rd,base.rf,base.vol,base.days/365,'call');}},
+    time:{lab:'Days to maturity',fname:'time to maturity',min:7,max:365,step:1,val:90,fmt:fx(0),xlab:'Days to maturity',gname:'Theta',nat:-1,unit:'per day',
+      cur:function(){return parseInt($('t8val').value,10);}, prem:function(v){return gk(base.S,base.X,base.rd,base.rf,base.vol,v/365,'call');}},
+    vol:{lab:'Volatility (%)',fname:'volatility',min:2,max:30,step:0.5,val:10,fmt:function(v){return f(v,1)+'%';},xlab:'Volatility (% per year)',gname:'Lambda',nat:1,unit:'per 1pt vol rise',
+      cur:function(){return parseFloat($('t8val').value);}, prem:function(v){return gk(base.S,base.X,base.rd,base.rf,v/100,base.days/365,'call');}},
+    rd:{lab:'Home rate (%)',fname:'home interest rate',min:0,max:12,step:0.25,val:8,fmt:function(v){return f(v,2)+'%';},xlab:'Home interest rate (%)',gname:'Rho',nat:1,unit:'per 1pt home rate rise',
+      cur:function(){return parseFloat($('t8val').value);}, prem:function(v){return gk(base.S,base.X,v/100,base.rf,base.vol,base.days/365,'call');}},
+    rf:{lab:'Foreign rate (%)',fname:'foreign interest rate',min:0,max:12,step:0.25,val:8,fmt:function(v){return f(v,2)+'%';},xlab:'Foreign interest rate (%)',gname:'Phi',nat:1,unit:'per 1pt foreign rate rise',
+      cur:function(){return parseFloat($('t8val').value);}, prem:function(v){return gk(base.S,base.X,base.rd,v/100,base.vol,base.days/365,'call');}}
+  };
+  function setFactor(){
+    var c=cfg[segv('t8factor')], el=$('t8val');
+    el.min=c.min; el.max=c.max; el.step=c.step; el.value=c.val; $('t8lab').textContent=c.lab; draw();
+  }
+  function draw(){
+    var c=cfg[segv('t8factor')], cur=c.cur();
+    $('t8valV').textContent=c.fmt(cur);
+    var n=110, pts=[];
+    for(var i=0;i<=n;i++){var v=c.min+(c.max-c.min)*i/n; pts.push([v,c.prem(v)*100]);}
+    var yvals=pts.map(function(p){return p[1];});
+    var ymax=Math.max.apply(null,yvals)*1.14, ymin=Math.min(0,Math.min.apply(null,yvals));
+    var pc=c.prem(cur)*100;
+    var h=(c.max-c.min)/600, slopePerX=(c.prem(cur+h)*100-c.prem(cur-h)*100)/(2*h);
+    var span=(c.max-c.min)*0.16, tx0=Math.max(c.min,cur-span), tx1=Math.min(c.max,cur+span);
+    var ty0=pc+(tx0-cur)*slopePerX, ty1=pc+(tx1-cur)*slopePerX;
+    var gv=c.prem(cur+c.nat)*100-pc;
+    $('t8slope').textContent=(gv>=0?'+':MIN)+f(Math.abs(gv),2);
+    $('t8slopeL').textContent=c.gname+' '+MIN+' '+c.unit;
+    $('t8viz').innerHTML=chart({w:760,h:430,x:[c.min,c.max],y:[ymin,ymax],
+      xlab:c.xlab, ylab:'Call premium (US cents per pound)',
+      xticks:ticksArr(c.min,c.max,6,c.fmt), yticks:ticksArr(ymin,ymax,6,fx(1)),
+      vlines:[{x:cur,color:'#2A35B8',dash:'3 3'}],
+      lines:[{points:[[tx0,ty0],[tx1,ty1]],color:'#BB8C17',w:2,dash:'6 4'},{points:pts,color:'#0A1172',w:3.2}],
+      marks:[{x:cur,y:pc,color:'#2A35B8',r:6,label:f(pc,2)+CENT,lx:9,ly:-10}]});
+    $('t8exp').innerHTML='This curve shows how the premium responds as you change the '+c.fname+'. The steepness of the gold tangent line is the Greek ('+c.gname+'): about <b>'+(gv>=0?'+':MIN)+f(Math.abs(gv),2)+CENT+'</b> '+c.unit+'.';
+  }
+  bindSeg('t8factor',setFactor);bindIn('t8val',draw);setFactor();
+}
+
+/* =================== TOOL 9 - VOLATILITY TIME MACHINE =================== */
+function initT9(){
+  var Y0=2000, Y1=2021.3;
+  var anc=[[2000.0,12],[2001.6,13],[2002.8,11.5],[2004.0,10],[2005.4,9],
+    [2007.42,5.90],[2008.0,9.5],[2008.82,27.02],[2009.3,19],[2010.0,13.5],
+    [2010.6,16],[2011.7,14.5],[2012.6,9],[2014.0,7],[2014.5,5.29],
+    [2015.1,9.5],[2015.7,11],[2016.5,11],[2017.4,8],[2018.5,8],
+    [2019.4,6.2],[2020.05,5.18],[2020.22,17],[2020.5,9],[2020.9,7],[2021.3,6.5]];
+  function valAt(yr){
+    if(yr<=anc[0][0])return anc[0][1];
+    if(yr>=anc[anc.length-1][0])return anc[anc.length-1][1];
+    for(var i=0;i<anc.length-1;i++){
+      if(yr>=anc[i][0]&&yr<=anc[i+1][0]){
+        var t=(yr-anc[i][0])/(anc[i+1][0]-anc[i][0]);
+        return anc[i][1]+t*(anc[i+1][1]-anc[i][1]);
+      }
+    }
+    return anc[anc.length-1][1];
+  }
+  var series=[];
+  for(var yy=Y0; yy<=Y1+0.001; yy+=0.08){
+    var wig=Math.sin(yy*11.0)*0.18+Math.sin(yy*23.0)*0.10;
+    series.push([yy, Math.max(3, valAt(yy)+wig)]);
+  }
+  var events={'7':2007.42,'8':2008.82,'14':2014.5,'20':2020.05,'c':2020.22};
+  var evMarks=[
+    {x:2007.42,y:5.90,color:'#1E9E63',title:'Jun 2007 record low 5.90'},
+    {x:2008.82,y:27.02,color:'#E0474C',title:'Oct 2008 GFC peak 27.02'},
+    {x:2014.5,y:5.29,color:'#1E9E63',title:'Jul 2014 low 5.29'},
+    {x:2020.05,y:5.18,color:'#BB8C17',title:'Jan 2020 record low 5.18'},
+    {x:2020.22,y:17,color:'#E0474C',title:'Mar 2020 COVID spike ~17'}
+  ];
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dateLab(yr){var y=Math.floor(yr);var mi=Math.floor((yr-y)*12);if(mi>11)mi=11;if(mi<0)mi=0;return MON[mi]+' '+y;}
+  function ctx(yr){
+    if(yr<2002.5)return 'Early 2000s: post dot-com jitters keep volatility elevated.';
+    if(yr<2006.5)return 'Mid-2000s calm: the "Great Moderation" pushes volatility steadily lower.';
+    if(yr<2007.8)return 'June 2007: a record low of 5.90 - the quiet before the storm.';
+    if(yr<2009.2)return 'Global Financial Crisis: volatility explodes to a peak of 27.02 (Oct 28, 2008).';
+    if(yr<2010.3)return 'Post-crisis recovery: volatility falls back but stays choppy.';
+    if(yr<2012.0)return 'Eurozone debt crisis keeps currency volatility bubbling.';
+    if(yr<2014.2)return 'Calmer years return as central banks flood markets with liquidity.';
+    if(yr<2014.8)return 'July 2014: another record low of 5.29.';
+    if(yr<2019.8)return 'A long stretch of low-to-moderate volatility through the late 2010s.';
+    if(yr<2020.12)return 'Jan 17, 2020: the record low of 5.18 - calmest in 40 years. Options are very cheap.';
+    if(yr<2020.4)return 'March 2020: COVID plus an oil crash send volatility soaring. The bounce arrives.';
+    if(yr<2020.8)return 'Spring-summer 2020: major currencies start a surprisingly fast recovery.';
+    return 'Late 2020-2021: volatility settles back toward moderate levels.';
+  }
+  function posToYear(p){return Y0+p/100*(Y1-Y0);}
+  function yearToPos(yr){return (yr-Y0)/(Y1-Y0)*100;}
+  function draw(){
+    var p=parseFloat($('t9pos').value), yr=posToYear(p), val=valAt(yr);
+    $('t9dateV').textContent=dateLab(yr);
+    $('t9val').textContent=f(val,2);
+    $('t9ctx').innerHTML=ctx(yr);
+    var marks=evMarks.concat([{x:yr,y:val,color:'#2A35B8',r:7}]);
+    $('t9viz').innerHTML=chart({w:760,h:440,x:[Y0,Y1+0.2],y:[0,30],
+      xlab:'Year', ylab:'JPM Global FX Volatility Index',
+      xticks:ticksArr(2000,2021,8,fx(0)), yticks:ticksArr(0,30,7,fx(0)),
+      hlines:[{y:5.18,color:'#BB8C17',dash:'4 4',label:'2020 record low 5.18'}],
+      vlines:[{x:yr,color:'#2A35B8',dash:'3 3'}],
+      lines:[{points:series,color:'#0A1172',w:2.4}],
+      marks:marks});
+  }
+  bindIn('t9pos',draw);
+  bindSeg('t9ev',function(){var v=segv('t9ev');var yr=events[v];if(yr!=null)$('t9pos').value=yearToPos(yr);draw();});
+  draw();
+}
+
+/* =================== TOOL 10 - FAT TAILS & BARBELL =================== */
+function initT10(){
+  function tailLabel(ft){return ft<10?'thin (normal)':(ft<40?'slightly fat':(ft<70?'moderately fat':'very fat'));}
+  function drawDist(){
+    var raw=parseFloat($('t10tail').value), ft=raw/100;
+    $('t10tailV').textContent=tailLabel(raw);
+    var pw=0.20*ft, sw=1.5+2.5*ft;
+    function dens(x){return (1-pw)*normPDF(x,0,1)+pw*normPDF(x,0,sw);}
+    var xr=[-5,5], norm=[], fat=[];
+    for(var i=0;i<=160;i++){var x=xr[0]+(xr[1]-xr[0])*i/160; norm.push([x,normPDF(x,0,1)]); fat.push([x,dens(x)]);}
+    var ltail=fat.filter(function(p){return p[0]<=-3;});
+    var rtail=fat.filter(function(p){return p[0]>=3;});
+    var areas=[];
+    if(ltail.length>1)areas.push({upper:ltail,lower:ltail.map(function(p){return [p[0],0];}),color:'#E0474C',opacity:0.38});
+    if(rtail.length>1)areas.push({upper:rtail,lower:rtail.map(function(p){return [p[0],0];}),color:'#E0474C',opacity:0.38});
+    $('t10dist').innerHTML=chart({w:560,h:300,m:{l:46,r:16,t:14,b:40},x:xr,y:[0,0.45],
+      xlab:'Standard deviations from the mean', ylab:'Probability',
+      xticks:ticksArr(-5,5,6,fx(0)), yticks:ticksArr(0,0.45,4,fx(2)),
+      areas:areas,
+      vlines:[{x:-3,color:'#9aa3c8',dash:'3 3'},{x:3,color:'#9aa3c8',dash:'3 3',label:'3\u03C3'}],
+      lines:[{points:norm,color:'#9aa3c8',w:2,dash:'5 4'},{points:fat,color:'#0A1172',w:3}]});
+    var pNorm=2*(1-normCDF(3));
+    var pFat=(1-pw)*2*(1-normCDF(3))+pw*2*(1-normCDF(3/sw));
+    $('t10pn').textContent=f(pNorm*100,2)+'%';
+    $('t10pf').textContent=f(pFat*100,2)+'%';
+  }
+  function drawBar(){
+    var s=parseInt($('t10safe').value,10);
+    $('t10safeV').textContent=s+'%';
+    var bCalm=s/100*2+(100-s)/100*(-10), bSwan=s/100*2+(100-s)/100*900, aCalm=2, aSwan=2;
+    var W=560,H=300,m={l:46,r:16,t:18,b:54},iw=W-m.l-m.r,ih=H-m.t-m.b, yr=[-15,100];
+    function sy(v){return m.t+(1-(v-yr[0])/(yr[1]-yr[0]))*ih;}
+    var groups=[{lab:'Calm year',bars:[{v:bCalm,c:'#0A1172',n:'Barbell'},{v:aCalm,c:'#BB8C17',n:'All-safe'}]},
+                {lab:'Black-swan year',bars:[{v:bSwan,c:'#0A1172',n:'Barbell'},{v:aSwan,c:'#BB8C17',n:'All-safe'}]}];
+    var o='<svg viewBox="0 0 '+W+' '+H+'" class="cv">';
+    o+='<rect x="'+m.l+'" y="'+m.t+'" width="'+iw+'" height="'+ih+'" fill="#fff" stroke="#D7DDF1"/>';
+    [0,25,50,75,100].forEach(function(gv){var y=sy(gv);o+='<line x1="'+m.l+'" y1="'+y+'" x2="'+(m.l+iw)+'" y2="'+y+'" stroke="#EEF1FB"/><text x="'+(m.l-7)+'" y="'+(y+4)+'" text-anchor="end" class="axt">'+gv+'%</text>';});
+    var zy=sy(0);o+='<line x1="'+m.l+'" y1="'+zy+'" x2="'+(m.l+iw)+'" y2="'+zy+'" stroke="#5A628A" stroke-width="1.4"/>';
+    var gw=iw/2;
+    groups.forEach(function(g,gi){
+      var gx=m.l+gi*gw, bw=46, gap=20, startx=gx+gw/2-(bw*2+gap)/2;
+      g.bars.forEach(function(b,bi){
+        var x=startx+bi*(bw+gap), top=sy(Math.max(b.v,0)), bot=sy(Math.min(b.v,0));
+        o+='<rect x="'+x+'" y="'+top+'" width="'+bw+'" height="'+Math.max(2,bot-top)+'" rx="4" fill="'+b.c+'"/>';
+        o+='<text x="'+(x+bw/2)+'" y="'+(top-6)+'" text-anchor="middle" class="axl" fill="'+b.c+'">'+(b.v>=0?'+':MIN)+f(Math.abs(b.v),0)+'%</text>';
+        o+='<text x="'+(x+bw/2)+'" y="'+(zy+16)+'" text-anchor="middle" class="axt">'+b.n+'</text>';
+      });
+      o+='<text x="'+(gx+gw/2)+'" y="'+(H-8)+'" text-anchor="middle" class="axL">'+g.lab+'</text>';
+    });
+    o+='</svg>'; $('t10bar').innerHTML=o;
+    $('t10exp').innerHTML='With <b>'+s+'%</b> in safe assets and <b>'+(100-s)+'%</b> in far-out-of-the-money "lottery" options: in a calm year the barbell gives up a little as those options decay, but in a black-swan year the tiny tail allocation pays off enormously. All-safe never loses - but never wins big. <i>Illustrative figures.</i>';
+  }
+  bindIn('t10tail',drawDist);bindIn('t10safe',drawBar);drawDist();drawBar();
+}
+
+/* =================== NAVIGATION / SCALER / BOOT =================== */
+var slides, idx=0, stageEl, jumpSel;
+function fit(){ if(!stageEl)return; var sc=Math.min(window.innerWidth/1320, window.innerHeight/742, 1.55); stageEl.style.transform='translate(-50%,-50%) scale('+sc+')'; }
+function show(i){
+  if(!slides)return;
+  idx=Math.max(0,Math.min(slides.length-1,i));
+  for(var k=0;k<slides.length;k++) slides[k].classList.toggle('active',k===idx);
+  $('cur').textContent=idx+1;
+  $('bar').style.width=(slides.length>1?(idx/(slides.length-1)*100):0)+'%';
+  if(jumpSel)jumpSel.value=idx;
+}
+function boot(){
+  stageEl=$('stage');
+  slides=[].slice.call(document.querySelectorAll('.slide'));
+  jumpSel=$('jump');
+  $('tot').textContent=slides.length;
+  slides.forEach(function(s,i){
+    var foot=document.createElement('div');foot.className='foot';
+    foot.innerHTML='<span class="foot-l">FIRE 473 &middot; Foreign Currency Derivatives &middot; Ch. 7</span><span class="foot-r">'+(i+1)+' / '+slides.length+'</span>';
+    s.appendChild(foot);
+    var tk=document.createElement('div');tk.className='tick';s.appendChild(tk);
+    var opt=document.createElement('option');opt.value=i;opt.textContent=(i+1)+'. '+(s.getAttribute('data-title')||('Slide '+(i+1)));
+    jumpSel.appendChild(opt);
+  });
+  $('prev').addEventListener('click',function(){show(idx-1);});
+  $('next').addEventListener('click',function(){show(idx+1);});
+  jumpSel.addEventListener('change',function(){show(parseInt(jumpSel.value,10));});
+  document.addEventListener('keydown',function(e){
+    var tag=e.target.tagName;
+    if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){show(idx+1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){show(idx-1);e.preventDefault();}
+    else if(e.key==='Home'){show(0);}
+    else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key==='m'||e.key==='M'){jumpSel.focus();}
+  });
+  sketch('s22viz','call','buy',0.585,0.005,0.595);
+  sketch('s23viz','call','write',0.585,0.005,0.595);
+  sketch('s24viz','put','buy',0.585,0.005,0.575);
+  sketch('s25viz','put','write',0.585,0.005,0.575);
+  [initT1,initT2,initT3,initT4,initT5,initT6,initT7,initT8,initT9,initT10].forEach(function(fn){try{fn();}catch(err){if(window.console)console.error(fn.name,err);}});
+  show(0); fit();
+  try{if(window.console)console.log('GK ATM check (~0.033):', f(gk(1.70,1.70,0.08,0.08,0.10,90/365,'call'),4));}catch(e){}
+}
+window.addEventListener('resize',fit);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+</script>
+</body>
+</html>
